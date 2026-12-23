@@ -1,0 +1,316 @@
+
+/* ==============================
+   PALETA DE COLORES
+============================== */
+
+:root {
+    --principal: #C86B48;
+    --secundario: #E9A178;
+    --complementario: #F5CBA7;
+    --fondo: #FFF1E6;
+    --texto: #49382F;
+    --tarjeta: #FFFFFF;
+    --acento: #A44E31;
+    --borde: #EAD7CA;
+    --altura-encabezado: 76px;
+}
+
+[data-bs-theme="dark"] {
+    --principal: #F1A27E;
+    --secundario: #C86B48;
+    --complementario: #49382F;
+    --fondo: #211B18;
+    --texto: #FFF1E6;
+    --tarjeta: #352923;
+    --acento: #F1A27E;
+    --borde: #59463C;
+}
+
+/* ==============================
+   ESTILOS GENERALES
+============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--altura-encabezado);
+    background-color: var(--fondo);
+    color: var(--texto);
+    font-family: "DM Sans", sans-serif;
+    transition: background-color .2s, color .2s;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Fredoka", sans-serif;
+    font-weight: 500;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--acento);
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 4px;
+}
+
+.contenido-principal {
+    flex: 1;
+}
+
+/* ==============================
+   ENCABEZADO
+============================== */
+
+.encabezado {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: var(--tarjeta);
+    border-bottom: 1px solid var(--borde);
+}
+
+.encabezado-contenido {
+    min-height: var(--altura-encabezado);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.marca {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.marca-nombre {
+    font-family: "Fredoka", sans-serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--acento);
+}
+
+.marca-eslogan {
+    font-size: .75rem;
+    letter-spacing: 1px;
+    margin-top: 5px;
+}
+
+.navegacion {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-weight: 600;
+}
+
+.boton-tema {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--borde);
+    background: var(--fondo);
+    color: var(--texto);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+/* ==============================
+   BANNER Y CONTENIDO
+============================== */
+
+.banner-principal {
+    min-height: 260px;
+    padding: 48px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--complementario);
+    border-radius: 20px;
+}
+
+.banner-principal h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 12px;
+}
+
+.banner-principal p {
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.tarjeta-base {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 24px;
+    height: 100%;
+}
+
+.estado-vacio {
+    text-align: center;
+    padding: 60px 20px;
+    margin-top: 24px;
+    border: 1px dashed var(--borde);
+    border-radius: 16px;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.pie-pagina {
+    background: #49382F;
+    color: #FFF1E6;
+    padding: 40px 0 20px;
+}
+
+.pie-pagina h2 {
+    font-size: 1.8rem;
+    color: #F1A27E;
+}
+
+.pie-pagina h3 {
+    font-size: 1.2rem;
+}
+
+.pie-pagina a {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.pie-pagina a:hover {
+    color: #F1A27E;
+}
+
+.pie-inferior {
+    border-top: 1px solid #FFFFFF26;
+    text-align: center;
+    padding-top: 20px;
+    margin-top: 30px;
+    font-size: .85rem;
+}
+
+/* ==============================
+   DISEÑO RESPONSIVE
+============================== */
+
+@media (max-width: 575.98px) {
+
+    :root {
+        --altura-encabezado: 68px;
+    }
+
+    .marca-nombre {
+        font-size: 1.5rem;
+    }
+
+    .marca-eslogan {
+        font-size: .65rem;
+    }
+
+    .navegacion {
+        gap: 12px;
+        font-size: .85rem;
+    }
+
+    .encabezado-contenido {
+        gap: 8px;
+    }
+
+    .banner-principal {
+        min-height: 200px;
+        padding: 24px;
+        border-radius: 14px;
+    }
+
+    .estado-vacio {
+        padding: 40px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+
+.acciones-cuenta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.acciones-cuenta form {
+    margin: 0;
+}
+
+.nombre-usuario {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.boton-sesion {
+    display: inline-block;
+    padding: 9px 15px;
+    background: #A44E31;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-sesion:hover {
+    background: #8D4028;
+    color: #FFFFFF;
+}
+
+@media (max-width: 991.98px) {
+
+    :root {
+        --altura-encabezado: 140px;
+    }
+
+    .encabezado-contenido {
+        flex-direction: column;
+        justify-content: center;
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .navegacion {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: .85rem;
+    }
+
+    .acciones-cuenta {
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+}

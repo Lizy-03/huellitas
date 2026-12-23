@@ -1,0 +1,232 @@
+.configuracion-cuenta {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.configuracion-cuenta > h1 {
+    font-size: 2.2rem;
+}
+
+.seccion-configuracion {
+    padding: 26px;
+    margin: 24px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+}
+
+.seccion-configuracion h2 {
+    font-size: 1.5rem;
+    margin-bottom: 22px;
+}
+
+.seccion-configuracion h3 {
+    font-family: "DM Sans", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.fila-configuracion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    overflow-wrap: anywhere;
+}
+
+.fila-configuracion p {
+    font-size: .9rem;
+    margin-bottom: 8px;
+}
+
+.detalle-configuracion {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--borde);
+}
+
+.detalle-configuracion summary {
+    font-weight: 600;
+    color: var(--acento);
+    cursor: pointer;
+}
+
+.detalle-configuracion[open] summary {
+    margin-bottom: 18px;
+}
+
+.detalle-configuracion .formulario-cuenta {
+    max-width: 480px;
+}
+
+/* Selector de apariencia */
+
+.opciones-tema {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.opcion-tema {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 2px solid var(--borde);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 600;
+}
+
+.opcion-tema:has(input:checked) {
+    border-color: var(--acento);
+}
+
+.opcion-tema input {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    accent-color: #A44E31;
+    z-index: 1;
+}
+
+.miniatura-tema {
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.miniatura-clara {
+    background: #FFF1E6;
+    --miniatura-tarjeta: #FFFFFF;
+    --miniatura-fondo: #F5CBA7;
+}
+
+.miniatura-oscura {
+    background: #211B18;
+    --miniatura-tarjeta: #352923;
+    --miniatura-fondo: #49382F;
+}
+
+.miniatura-encabezado {
+    height: 16px;
+    border-radius: 4px;
+    background: var(--miniatura-tarjeta);
+    margin-bottom: 10px;
+}
+
+.miniatura-banner {
+    height: 55px;
+    background: var(--miniatura-fondo);
+    border-radius: 6px;
+}
+
+.miniatura-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.miniatura-tarjetas span {
+    height: 40px;
+    background: var(--miniatura-tarjeta);
+    border-radius: 5px;
+}
+
+@media (max-width: 575.98px) {
+
+    .seccion-configuracion {
+        padding: 18px;
+    }
+
+    .fila-configuracion {
+        flex-wrap: wrap;
+    }
+
+    .opciones-tema {
+        gap: 10px;
+    }
+
+    .opcion-tema {
+        padding: 8px;
+        font-size: .85rem;
+    }
+
+    .miniatura-tema {
+        padding: 8px;
+    }
+
+    .opcion-tema input {
+        top: 12px;
+        right: 12px;
+    }
+}
+
+
+.texto-peligro {
+    color: #B33D35;
+}
+
+.advertencia-eliminacion {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-left: 4px solid #B33D35;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 18px 0;
+    overflow-wrap: anywhere;
+}
+
+.advertencia-eliminacion h3 {
+    font-size: 1.1rem;
+    color: #B33D35;
+}
+
+.boton-peligro,
+.boton-peligro-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 18px;
+    border: 1px solid #B33D35;
+    border-radius: 10px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.boton-peligro {
+    background: #B33D35;
+    color: #FFFFFF;
+    width: 100%;
+}
+
+.boton-peligro:hover {
+    background: #963129;
+    color: #FFFFFF;
+}
+
+.boton-peligro-secundario {
+    background: transparent;
+    color: #B33D35;
+}
+
+.boton-peligro-secundario:hover {
+    background: #B33D3515;
+    color: #B33D35;
+}
+
+[data-bs-theme="dark"] .texto-peligro,
+[data-bs-theme="dark"] .advertencia-eliminacion h3,
+[data-bs-theme="dark"] .boton-peligro-secundario {
+    color: #FFAA98;
+}
+
+[data-bs-theme="dark"] .boton-peligro-secundario {
+    border-color: #FFAA98;
+}

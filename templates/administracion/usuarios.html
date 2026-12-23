@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+{% block titulo %}Usuarios y sanciones{% endblock %}
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gestion-reportes.css' %}">
+{% endblock %}
+{% block contenido %}
+    <div class="container py-4 gestion-reportes">
+        <h1>Usuarios y sanciones</h1>
+        <form class="reportes-filtros" method="get">
+            <div><label for="buscar">Buscar usuario</label><input id="buscar" name="q" type="search" value="{{ q }}" class="form-control" placeholder="Nombre o correo"></div><button class="boton-perfil" type="submit">Buscar</button></form>
+        <div class="reportes-panel mt-3">
+            <table class="tabla-reportes">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Infracciones (últimos 6 meses / total histórico)</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cuenta in pagina %}
+                        <tr>
+                            <td data-label="Usuario"><strong>{{ cuenta.get_full_name }}</strong><span class="reporte-secundario">{{ cuenta.email }}</span></td>
+                            <td data-label="Últimos 6 meses / total">{{ cuenta.cantidad_computables }} / {{ cuenta.cantidad_infracciones }}</td>
+                            <td data-label="Estado">
+                                {% if not cuenta.is_active %}<span class="estado-reporte estado-reporte-desestimado">Desactivada</span>{% elif cuenta.restringida %}<span class="estado-reporte estado-reporte-pendiente">Restringida</span>{% else %}<span class="estado-reporte estado-reporte-atendido">Activa</span>{% endif %}
+                            </td>
+                            <td data-label="Acción"><a class="reporte-ver" href="{% enlace_desde 'administracion:detalle_usuario' cuenta.pk %}">Ver historial</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">No se encontraron usuarios.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagina.paginator.num_pages > 1 %}
+            <nav class="reportes-paginacion" aria-label="Páginas">
+                {% if pagina.has_previous %}<a href="?q={{ q|urlencode }}&amp;pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?q={{ q|urlencode }}&amp;pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

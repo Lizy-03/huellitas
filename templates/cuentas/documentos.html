@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Términos y privacidad{% endblock %}
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/ajustes-pruebas.css' %}?v=1">
+{% endblock %}
+{% block contenido %}
+    <div class="container py-4">
+        <article class="documento-legal">
+            {% url "cuentas:configuracion" as destino %}{% include "componentes/volver.html" with destino=destino texto="Configuración" %}
+            <h1>Términos y privacidad</h1>
+            <p>Versión {{ version }}</p>
+            <form method="post" class="consentimientos">
+                {% csrf_token %}
+                {% include "componentes/consentimientos_documentos.html" %}<button class="boton-principal" type="submit">Registrar aceptación</button></form>
+        </article>
+    </div>
+{% endblock %}
+
+{% block scripts %}{{ block.super }}<script src="{% static 'js/ajustes-pruebas.js' %}?v=1" defer></script>
+{% endblock %}

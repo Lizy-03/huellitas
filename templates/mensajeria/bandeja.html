@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Mensajes{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mensajeria.css' %}?v=8">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4 mensajeria">
+
+        <h1>Mensajes</h1>
+
+        <p id="estado-mensajeria"
+            class="aviso-perfil"
+            role="status"
+            hidden></p>
+
+
+
+        <div class="distribucion-mensajeria {% if publicacion %}chat-activo{% endif %}">
+
+            <aside class="panel-conversaciones">
+
+                <h2>Conversaciones</h2>
+
+                <div class="lista-conversaciones">
+
+                    {% for elemento in pagina_bandeja %}
+
+                        <a href="{% url 'mensajeria:detalle' elemento.pk %}?bandeja_pagina={{ pagina_bandeja.number }}"
+                            class="fila-conversacion {% if conversacion.pk == elemento.pk %}activa{% endif %}">
+
+                            {% if elemento.otro_usuario.foto_perfil %}
+
+                                <img class="avatar-conversacion"
+                                    src="{{ elemento.otro_usuario.foto_perfil.url }}"
+                                    alt="">
+
+                            {% else %}
+
+                                <span class="avatar-conversacion avatar-inicial">
+                                    {{ elemento.otro_usuario.first_name|first|upper }}
+                                </span>
+
+                            {% endif %}
+
+                            <div class="resumen-conversacion">
+
+                                <strong>
+                                    {{ elemento.otro_usuario.get_full_name }}
+                                </strong>
+
+                                <small>
+                                    {{ elemento.publicacion }} · {{ elemento.autor_contexto }}
+                                </small>
+
+                                <p>
+                                    {% if elemento.ultimo_texto %}{{ elemento.ultimo_texto|truncatechars:65 }}{% elif elemento.ultimo_id %}Imagen{% else %}Sin mensajes{% endif %}
+                                </p>
+
+                            </div>
+
+                            {% if elemento.cantidad_no_leidos %}
+
+                                <span class="cantidad-no-leidos">
+                                    {{ elemento.cantidad_no_leidos }}
+                                </span>
+
+                            {% endif %}
+
+                        </a>
+
+                    {% empty %}
+
+                        <div class="lista-vacia">
+                            <p>Todavía no tienes conversaciones.</p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% if pagina_bandeja.paginator.num_pages > 1 %}
+
+                    <nav class="paginacion-mensajeria"
+                        aria-label="Paginación de conversaciones">
+
+                        {% if pagina_bandeja.has_previous %}
+
+                            <a href="?bandeja_pagina={{ pagina_bandeja.previous_page_number }}">
+                            Anterior
+                        </a>
+
+                        {% endif %}
+
+                        <span>
+                            {{ pagina_bandeja.number }} de {{ pagina_bandeja.paginator.num_pages }}
+                        </span>
+
+                        {% if pagina_bandeja.has_next %}
+
+                            <a href="?bandeja_pagina={{ pagina_bandeja.next_page_number }}">
+                            Siguiente
+                        </a>
+
+                        {% endif %}
+
+                    </nav>
+
+                {% endif %}
+
+            </aside>
+
+            <section class="panel-chat">
+
+                {% if publicacion %}
+
+                    <header class="cabecera-chat">
+
+                        <div class="identidad-chat">
+
+                            <a href="{% url 'mensajeria:bandeja' %}?bandeja_pagina={{ pagina_bandeja.number }}"
+                                class="volver-conversaciones"
+                                aria-label="Volver a conversaciones">
+
+                                <svg width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+
+                                    <path d="m15 18-6-6 6-6"/>
+
+                                </svg>
+
+                            </a>
+
+                            <a href="{% url 'cuentas:perfil_publico' otro_usuario.id %}{% if conversacion %}?desde_chat={{ conversacion.pk }}&amp;volver={{ request.get_full_path|urlencode:"" }}{% endif %}"
+                                class="enlace-avatar-chat"
+                                aria-label="Ver perfil">
+
+                                {% if otro_usuario.foto_perfil %}
+
+                                    <img class="avatar-conversacion"
+                                        src="{{ otro_usuario.foto_perfil.url }}"
+                                        alt="">
+
+                                {% else %}
+
+                                    <span class="avatar-conversacion avatar-inicial">
+                                        {{ otro_usuario.first_name|first|upper }}
+                                    </span>
+
+                                {% endif %}
+
+                            </a>
+
+                            <div class="datos-persona-chat">
+
+                                <h2>
+                                    <a class="enlace-nombre-chat"
+                                        href="{% url 'cuentas:perfil_publico' otro_usuario.id %}{% if conversacion %}?desde_chat={{ conversacion.pk }}&amp;volver={{ request.get_full_path|urlencode:"" }}{% endif %}">
+                                        {{ otro_usuario.get_full_name }}
+                                    </a>
+                                </h2>
+
+                            </div>
+                        </div>
+
+                        <div class="franja-contexto-chat">
+
+                            {% if publicacion_visible %}
+
+                                <a class="asunto-contexto-chat"
+                                    href="{% url 'publicaciones:detalle' publicacion.id %}{% if conversacion %}?desde_chat={{ conversacion.pk }}&amp;volver={{ request.get_full_path|urlencode:"" }}{% endif %}">
+                                    {{ publicacion }} · {{ contexto_publicacion.categoria }}
+                                </a>
+
+                            {% else %}
+
+                                <span class="asunto-contexto-chat">
+                                    {{ publicacion }} · {{ contexto_publicacion.categoria }}
+                                </span>
+
+                            {% endif %}
+
+                            <div class="metadatos-contexto-chat">
+
+                                <span class="autor-contexto-chat">{{ contexto_publicacion.autor }}</span>
+
+                                <span class="estado-contexto-chat estado-contexto-{{ contexto_publicacion.tono }}">
+                                    {{ contexto_publicacion.estado }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </header>
+
+                    <div class="historial-chat"
+                        id="historial-chat"
+                        data-pagina="{{ pagina_mensajes.number|default:1 }}"
+                        {% if pagina_mensajes.number == 1 %}data-scroll-final="si"{% endif %}>
+
+                        {% if pagina_mensajes.has_next %}
+
+                            <a class="cargar-mensajes"
+                                href="?historial={{ pagina_mensajes.next_page_number }}&amp;bandeja_pagina={{ pagina_bandeja.number }}">
+                            Ver mensajes anteriores
+                        </a>
+
+                        {% endif %}
+
+                        {% for mensaje in mensajes_chat %}
+
+                            <div class="fila-mensaje {% if mensaje.remitente_id == user.pk %}mensaje-propio{% else %}mensaje-recibido{% endif %}"
+                                data-mensaje-id="{{ mensaje.pk }}">
+
+                                <div class="burbuja-mensaje{% if mensaje.tiene_imagen %} burbuja-con-imagen{% endif %}">
+
+                                    {% if mensaje.tiene_imagen %}<a href="{% url 'mensajeria:imagen' mensaje.pk %}" data-ampliar-imagen class="imagen-chat"><img src="{% url 'mensajeria:imagen' mensaje.pk %}" alt="Imagen enviada" loading="lazy"></a>{% endif %}
+                                    {% if mensaje.texto %}
+                                        <p>{{ mensaje.texto }}</p>
+                                    {% endif %}
+
+                                    <small class="meta-mensaje">
+
+                                        <span>
+                                            {{ mensaje.fecha_envio|date:"d/m H:i" }}
+                                        </span>
+
+                                        {% if mensaje.remitente_id == user.pk %}
+
+                                            {% if mensaje.fecha_lectura %}
+
+                                                <span class="estado-mensaje mensaje-leido"
+                                                    title="Leído"
+                                                    role="img"
+                                                    aria-label="Leído">
+
+                                                    <svg width="16"
+                                                        height="16"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        aria-hidden="true">
+
+                                                        <path d="M18 6 7 17l-5-5"/>
+                                                        <path d="m22 10-7.5 7.5L13 16"/>
+
+                                                    </svg>
+
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="estado-mensaje mensaje-enviado"
+                                                    title="Enviado"
+                                                    role="img"
+                                                    aria-label="Enviado">
+
+                                                    <svg width="16"
+                                                        height="16"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        aria-hidden="true">
+
+                                                        <path d="m5 12 4 4L19 6"/>
+
+                                                    </svg>
+
+                                                </span>
+
+                                            {% endif %}
+
+                                        {% endif %}
+
+                                        {% if mensaje.remitente_id != user.pk and mensaje.remitente.rol == "usuario" %}
+                                            {% if mensaje.pk in ids_mensajes_reportados %}
+                                                <span class="mensaje-reportado" title="Reporte enviado" aria-label="Reporte enviado">
+                                                    <svg width="15"
+                                                        height="15"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        aria-hidden="true">
+                                                        <path d="M4 22V3m0 1c7-5 9 5 16 0v12c-7 5-9-5-16 0"/>
+                                                    </svg>
+                                                </span>
+                                            {% else %}
+                                                <details class="menu-reporte-mensaje">
+                            <summary aria-label="Opciones del mensaje">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <circle cx="12" cy="5" r="1.8"/>
+                                    <circle cx="12" cy="12" r="1.8"/>
+                                    <circle cx="12" cy="19" r="1.8"/>
+                                </svg>
+                            </summary>
+                            <a href="{% enlace_desde 'mensajeria:reportar_mensaje' mensaje.pk %}">
+                                Reportar mensaje
+                            </a>
+                        </details>
+                                            {% endif %}
+                                        {% endif %}
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="inicio-conversacion">
+
+                                <p>
+                                Inicia una conversación sobre esta mascota.
+                            </p>
+
+                            </div>
+
+                        {% endfor %}
+
+                        {% if pagina_mensajes.has_previous %}
+
+                            <a class="cargar-mensajes"
+                                href="?historial={{ pagina_mensajes.previous_page_number }}&amp;bandeja_pagina={{ pagina_bandeja.number }}">
+                            Ver mensajes recientes
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% if puede_enviar %}
+
+                        <form method="post"
+                            enctype="multipart/form-data"
+                            class="formulario-mensaje">
+
+                            {% csrf_token %}
+
+                            {{ formulario.texto.errors }}{{ formulario.imagen.errors }}
+                            <div class="adjunto-chat" hidden><img alt="Vista previa"><button type="button" data-quitar-adjunto>Quitar imagen</button></div>
+
+                            <div class="entrada-mensaje">
+
+                                <label class="adjuntar-chat" title="Adjuntar imagen"><svg width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        aria-hidden="true">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="m21 15-5-5L5 21"/>
+                                    </svg><span class="visually-hidden">Adjuntar imagen</span>{{ formulario.imagen }}</label>
+                                {{ formulario.texto }}
+
+                                <button type="submit"
+                                    class="boton-perfil"
+                                    aria-label="Enviar mensaje"
+                                    title="Enviar mensaje">
+
+                                    <svg width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true">
+
+                                        <path d="m22 2-7 20-4-9-9-4Z"/>
+                                        <path d="M22 2 11 13"/>
+
+                                    </svg>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="aviso-chat-cerrado">
+
+                            <p>{{ motivo_inhabilitado }}</p>
+                            <small>Puedes consultar el historial de la conversación.</small>
+
+                        </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="chat-sin-seleccionar">
+
+                        <svg width="64"
+                            height="64"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.3"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.4-4.8a8.5 8.5 0 1 1 15.6-3.7Z"/>
+                            <path d="M8 10h8M8 14h5"/>
+
+                        </svg>
+
+                        <h2>Tus conversaciones</h2>
+
+                        <p>Selecciona una conversación para ver sus mensajes.</p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/mensajeria.js' %}?v=8" defer></script>
+{% endblock %}

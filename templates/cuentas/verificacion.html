@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Verificación de correo{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet"
+        href="{% static 'css/cuentas.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-5">
+
+        <section class="tarjeta-autenticacion">
+
+            <div class="panel-ilustracion">
+                <h2>Un paso más</h2>
+                <p>Bienvenido a nuestra comunidad.</p>
+            </div>
+
+            <div class="panel-formulario">
+
+                {% if estado == "pendiente" %}
+
+                    <h1>Revisa tu correo</h1>
+
+                    {% if estado_envio == "error" %}
+                        <p>No se pudo enviar el correo de verificación. Puedes solicitar otro enlace al terminar la espera.</p>
+                    {% elif correo_consola %}
+                        <p>En el entorno local, el enlace se imprime en la terminal donde ejecutas Django, en lugar de enviarse a una bandeja real.</p>
+                    {% elif estado_envio == "enviado" %}
+                        <p>Se solicitó el envío de un enlace a:</p>
+                    {% else %}
+                        <p>Correo pendiente de verificar:</p>
+                    {% endif %}
+                    <p><strong>{{ user.email }}</strong></p>
+
+                    <p>
+                    Confirma tu correo para participar
+                    plenamente en Huellitas.
+                </p>
+
+
+
+                    <form method="post"
+                        action="{% url 'cuentas:reenviar_verificacion' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="boton-principal" data-reenvio-segundos="{{ restante }}" {% if restante %}disabled{% endif %}>
+                            {% if restante %}Reenviar en {{ restante }} s{% else %}Reenviar correo{% endif %}
+                        </button>
+                        <p class="ayuda-campo">El primer enlace se genera automáticamente al crear la cuenta. Puedes solicitar otro después de 60 segundos.</p>
+
+                    </form>
+
+                {% elif estado == "confirmar" %}
+
+                    <h1>Confirma tu correo</h1>
+
+                    <p>
+                    Presiona el botón para verificar tu cuenta.
+                </p>
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <button class="boton-principal">
+                        Verificar correo
+                    </button>
+
+                    </form>
+
+                {% elif estado == "exito" %}
+
+                    <h1>¡Correo verificado!</h1>
+
+                    <p>
+                    Tu cuenta se ha verificado correctamente.
+                </p>
+
+                    <a class="boton-principal"
+                        href="{% url 'principal:inicio' %}">
+                    Ir a la comunidad
+                </a>
+
+                {% else %}
+
+                    <h1>Enlace no disponible</h1>
+
+                    <p>
+                    El enlace ha expirado, ya fue utilizado
+                    o no es válido.
+                </p>
+
+                    {% if user.is_authenticated %}
+
+                        <a class="boton-principal"
+                            href="{% url 'cuentas:verificacion_pendiente' %}">
+                        Volver a mi cuenta
+                    </a>
+
+                    {% else %}
+
+                        <a class="boton-principal"
+                            href="{% url 'cuentas:login' %}">
+                        Iniciar sesión
+                    </a>
+
+                    {% endif %}
+
+                {% endif %}
+
+                <div class="enlace-alternativo">
+                    <a href="{% url 'principal:inicio' %}">
+                    Volver al inicio
+                </a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+{% endblock %}
+
+{% block scripts %}{{ block.super }}<script src="{% static 'js/ajustes-pruebas.js' %}?v=1" defer></script>
+{% endblock %}

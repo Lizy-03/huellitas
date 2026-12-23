@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Infracción INF-{{ infraccion.pk|stringformat:"04d" }}{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gestion-reportes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pulido-final.css' %}?v=1">
+{% endblock %}
+
+{% block contenido %}
+    <div class="container py-4 gestion-reportes">
+        {% include "componentes/volver.html" with destino=retorno_historial texto="Volver al historial" %}
+
+        <div class="reportes-cabecera">
+            <div>
+                <h1>Infracción INF-{{ infraccion.pk|stringformat:"04d" }}</h1>
+                <p class="infraccion-subtitulo">{{ infraccion.usuario.get_full_name }}</p>
+            </div>
+            {% if computa %}
+                <span class="estado-reporte estado-reporte-pendiente">Cuenta para futuras sanciones</span>
+            {% else %}
+                <span class="estado-reporte estado-reporte-desestimado">Fuera del período de seis meses</span>
+            {% endif %}
+        </div>
+
+        <div class="infraccion-distribucion">
+            <section class="reportes-panel reporte-bloque infraccion-resumen">
+                <h2>Decisión administrativa</h2>
+
+                {% if infraccion.sancion %}
+                    <div class="infraccion-sancion">
+                        <svg width="28"
+                            height="28"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6Z"/>
+                            <path d="M12 8v4m0 4h.01"/>
+                        </svg>
+                        <div>
+                            <small>Sanción aplicada</small>
+                            <strong>{{ infraccion.sancion.get_nivel_display }}</strong>
+                            <small>
+                                {% if infraccion.sancion.levantada_en %}Levantada el {{ infraccion.sancion.levantada_en|date:"d/m/Y H:i" }}
+                                {% elif sancion_vigente %}Vigente{% if infraccion.sancion.fin %} hasta {{ infraccion.sancion.fin|date:"d/m/Y H:i" }}{% endif %}
+                                {% elif infraccion.sancion.nivel == 1 %}Sin restricción de actividades
+                            {% else %}Finalizada{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <dl class="reporte-datos">
+                    <dt>Motivo de la decisión</dt>
+                    <dd>{{ infraccion.motivo|linebreaksbr }}</dd>
+                    <dt>Confirmada por</dt>
+                    <dd>{{ infraccion.administrador.get_full_name }}</dd>
+                    <dt>Fecha de confirmación</dt>
+                    <dd>{{ infraccion.fecha_confirmacion|date:"d/m/Y H:i" }}</dd>
+                    <dt>Reporte de origen</dt>
+                    <dd>Reporte de {{ infraccion.get_tipo_display|lower }} #{{ infraccion.reporte_origen_id }}</dd>
+                </dl>
+            </section>
+
+            <section class="reportes-panel reporte-bloque infraccion-reportes">
+                <div class="infraccion-cabecera-reportes">
+                    <h2>Reportes asociados</h2>
+                    <span class="infraccion-cantidad">{{ reportes_asociados|length }}</span>
+                </div>
+                <ul class="infraccion-lista-reportes">
+                    {% for reporte in reportes_asociados %}
+                        <li>
+                            <a class="infraccion-enlace-reporte"
+                                href="{% enlace_desde 'administracion:revisar_reporte' reporte.tipo_reporte reporte.id_reporte %}">
+                                <span class="infraccion-icono-reporte" aria-hidden="true">
+                                    {% if reporte.tipo_reporte == "publicacion" %}
+                                        <svg width="22"
+                                            height="22"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="3"/>
+                                            <circle cx="9" cy="9" r="2"/>
+                                            <path d="m3 17 5-5 4 4 4-5 5 6"/>
+                                        </svg>
+                                    {% elif reporte.tipo_reporte == "perfil" %}
+                                        <svg width="22"
+                                            height="22"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <circle cx="12" cy="8" r="4"/>
+                                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                                        </svg>
+                                    {% else %}
+                                        <svg width="22"
+                                            height="22"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M21 11a9 9 0 0 1-9 9 9 9 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11Z"/>
+                                            <path d="M8 11h8"/>
+                                        </svg>
+                                    {% endif %}
+                                </span>
+                                <span class="infraccion-reporte-texto">
+                                    <span class="infraccion-reporte-titulo">
+                                        <strong>Reporte de {{ reporte.tipo_texto|lower }} #{{ reporte.id_reporte }}</strong>
+                                        {% if reporte.es_origen %}<span class="estado-reporte etiqueta-origen">Original</span>{% endif %}
+                                    </span>
+                                    <span>{{ reporte.referencia }} · {{ reporte.motivo_texto }}</span>
+                                    <small>{{ reporte.nombre_reportante }} · {{ reporte.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                                </span>
+                                <svg width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="m9 18 6-6-6-6"/>
+                                </svg>
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li class="infraccion-sin-reportes">No se encontraron reportes asociados disponibles.</li>
+                    {% endfor %}
+                </ul>
+                {% if reportes_asociados %}
+                    <p class="infraccion-nota">Estos reportes se registraron como una misma infracción; no generan sanciones adicionales.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

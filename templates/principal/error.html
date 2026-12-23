@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ titulo_error }} | Huellitas</title>
+        <link rel="stylesheet" href="{% static 'css/error.css' %}">
+    </head>
+    <body>
+        <main><a class="marca-error" href="/">Huellitas <small>Camino a casa</small></a><section><svg width="74" height="74" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                    <ellipse cx="40" cy="49" rx="19" ry="15"/>
+                    <ellipse cx="16" cy="34" rx="7" ry="10" transform="rotate(-20 16 34)"/>
+                    <ellipse cx="31" cy="18" rx="7" ry="10"/>
+                    <ellipse cx="49" cy="18" rx="7" ry="10"/>
+                    <ellipse cx="64" cy="34" rx="7" ry="10" transform="rotate(20 64 34)"/>
+                </svg><p class="codigo">{{ codigo }}</p>
+                <h1>{{ titulo_error }}</h1>
+                <p>{{ mensaje_error }}</p><a class="boton-error" href="/">Volver al inicio</a></section>
+        </main>
+    </body>
+</html>

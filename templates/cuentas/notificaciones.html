@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/gestion-reportes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ajustes-pruebas.css' %}?v=1">
+{% endblock %}
+{% block contenido %}
+    <div class="container py-4 gestion-reportes">
+        {% url "principal:inicio" as destino %}
+        {% include "componentes/volver.html" with destino=destino texto="Volver al inicio" %}
+        <h1>Notificaciones</h1>
+        <form method="post" action="{% url 'cuentas:marcar_notificaciones' %}" data-lectura-automatica hidden>
+            {% csrf_token %}
+            {% for fila in pagina %}
+                {% if fila.aviso and not fila.aviso.leida %}
+                    <input type="hidden" name="aviso" value="{{ fila.aviso.pk }}">
+                {% elif fila.sancion and not fila.sancion.leida_en %}
+                    <input type="hidden" name="sancion" value="{{ fila.sancion.pk }}">
+                {% endif %}
+            {% endfor %}
+        </form>
+        {% for fila in pagina %}
+            {% if fila.aviso %}
+                {% with aviso=fila.aviso %}
+                    <article class="reportes-panel reporte-bloque mb-2 aviso-cuenta{% if aviso.leida %} aviso-leido{% endif %}"
+                        data-aviso-id="aviso-{{ aviso.pk }}">
+                        <div class="fila-categoria">
+                            <strong>{{ aviso.titulo }}</strong>
+                            {% if not aviso.leida %}<span class="estado-reporte estado-reporte-pendiente" data-indicador-nuevo>Nuevo</span>{% endif %}
+                        </div>
+                        <p>{{ aviso.texto }}</p>
+                        <small>{{ aviso.fecha|date:"d/m/Y H:i" }}</small>
+                        {% if aviso.tipo == "solicitud" and aviso.objeto_id %}
+                            {% if user.correo_verificado %}
+                                <a class="reporte-ver ms-2" href="{% enlace_desde 'publicaciones:detalle_solicitud' aviso.objeto_id %}">Ver solicitud</a>
+                            {% endif %}
+                        {% elif aviso.tipo == "publicacion" %}
+                            <a class="reporte-ver ms-2" href="{% enlace_desde 'publicaciones:mis_publicaciones' %}">Mis publicaciones</a>
+                        {% endif %}
+                    </article>
+                {% endwith %}
+            {% elif fila.sancion %}
+                {% with sancion=fila.sancion %}
+                    <article class="reportes-panel reporte-bloque mb-2 aviso-cuenta{% if sancion.leida_en %} aviso-leido{% endif %}"
+                        data-aviso-id="sancion-{{ sancion.pk }}">
+                        <div class="fila-categoria">
+                            <strong>Estado de tu cuenta: {{ sancion.get_nivel_display }}</strong>
+                            {% if not sancion.leida_en %}<span class="estado-reporte estado-reporte-pendiente" data-indicador-nuevo>Nuevo</span>{% endif %}
+                        </div>
+                        <p>Contenido relacionado: {{ sancion.infraccion.resumen_publico.referencia }}.</p>
+                        {% if sancion.levantada_en %}
+                            <p>La sanción fue levantada el {{ sancion.levantada_en|date:"d/m/Y H:i" }}.</p>
+                        {% endif %}
+                        <small>{{ fila.fecha_evento|date:"d/m/Y H:i" }}</small>
+                        <a href="{% url 'cuentas:mis_sanciones' %}?sancion={{ sancion.pk }}&amp;volver={{ request.get_full_path|urlencode:"" }}#sancion-{{ sancion.pk }}"
+                            class="reporte-ver ms-2">Consultar sanción</a>
+                    </article>
+                {% endwith %}
+            {% endif %}
+        {% empty %}
+            <div class="reportes-panel reportes-vacio">
+                <p>No tienes notificaciones.</p>
+            </div>
+        {% endfor %}
+        {% if pagina.paginator.num_pages > 1 %}
+            <nav class="reportes-paginacion">
+                {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+                <span>{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/ajustes-pruebas.js' %}?v=2" defer></script>
+{% endblock %}

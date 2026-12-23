@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Editar perfil{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet"
+        href="{% static 'css/cuentas.css' %}">
+
+    <link rel="stylesheet"
+        href="{% static 'css/perfil.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-5">
+        {% url "cuentas:mi_perfil" as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Mi perfil" %}
+
+
+        <section class="editor-perfil">
+
+            <h1>Editar perfil</h1>
+
+            <p>
+            Personaliza la información que compartes
+            con nuestra comunidad.
+        </p>
+
+            <form method="post"
+                enctype="multipart/form-data"
+                class="formulario-cuenta">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="editor-fotografia">
+
+                    <div class="avatar-perfil avatar-editor">
+
+                        <img id="vista-foto"
+                            {% if user.foto_perfil %}
+                            src="{{ user.foto_perfil.url }}"
+                            {% else %}
+                            hidden
+                            {% endif %}
+                            alt="Fotografía de perfil">
+
+                        <span id="iniciales-perfil"
+                            {% if user.foto_perfil %}hidden{% endif %}>
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                        </span>
+
+                    </div>
+
+                    <input type="file"
+                        name="foto_perfil"
+                        id="id_foto_perfil"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden>
+
+                    <input type="checkbox"
+                        name="foto_perfil-clear"
+                        id="eliminar-foto"
+                        hidden>
+
+                    <div class="acciones-fotografia">
+
+                        <button type="button"
+                            class="boton-perfil-secundario"
+                            id="seleccionar-foto">
+
+                            {% if user.foto_perfil %}
+                            Cambiar foto
+                        {% else %}
+                            Subir foto
+                        {% endif %}
+
+                        </button>
+
+                        <button type="button"
+                            class="boton-eliminar-foto"
+                            id="quitar-foto"
+                            {% if not user.foto_perfil %}hidden{% endif %}>
+                        Eliminar foto
+                    </button>
+
+                    </div>
+
+                    <p class="ayuda-fotografia">
+                    JPG, PNG o WEBP. Máximo 5 MB.
+                </p>
+
+                    <p id="error-fotografia"
+                        role="alert"
+                        hidden>
+                    </p>
+
+                    {{ form.foto_perfil.errors }}
+
+                </div>
+
+                {% for field in form %}
+
+                    {% if field.name != "foto_perfil" %}
+
+                        {{ field.errors }}
+
+                        <p>
+                            {{ field.label_tag }}
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <span class="helptext">
+                                    {{ field.help_text }}
+                                </span>
+                            {% endif %}
+                        </p>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                <div class="acciones-editor">
+
+                    <a href="{% url 'cuentas:mi_perfil' %}"
+                        class="boton-perfil-secundario">
+                    Cancelar
+                </a>
+
+                    <button type="submit" class="boton-perfil">
+                    Guardar cambios
+                </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/perfil.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Revisar publicación{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/cuentas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/configuracion.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+
+        {% url "administracion:moderacion" as retorno_atras %}
+        {% include "componentes/volver.html" with destino=retorno_atras texto="Volver a moderación" %}
+
+        <h1>Revisar publicación</h1>
+
+        <p>{{ publicacion.get_estado_moderacion_display }}</p>
+
+        {% include "publicaciones/contenido_detalle.html" %}
+
+        {% if publicacion.estado_moderacion == "pendiente" %}
+
+            <section class="panel-publicacion mt-4">
+
+                <h2>Decisión administrativa</h2>
+
+                <form method="post"
+                    class="formulario-cuenta">
+
+                    {% csrf_token %}
+
+                    {{ form.non_field_errors }}
+                    {{ form.accion.errors }}
+
+                    <div class="grupo-campo">
+
+                        {{ form.motivo.label_tag }}
+                        {{ form.motivo }}
+                        {{ form.motivo.errors }}
+
+                        <p class="ayuda-campo">
+                        El motivo es obligatorio al rechazar.
+                    </p>
+
+                    </div>
+
+                    <div class="acciones-editor">
+
+                        <button type="submit"
+                            name="accion"
+                            value="rechazar"
+                            class="boton-peligro-secundario">
+                        Rechazar publicación
+                    </button>
+
+                        <button type="submit"
+                            name="accion"
+                            value="aprobar"
+                            class="boton-perfil">
+                        Aprobar publicación
+                    </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+    </div>
+
+{% endblock %}

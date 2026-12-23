@@ -1,0 +1,66 @@
+.boton-reportar-publicacion,
+.indicador-reporte-enviado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.boton-reportar-publicacion {
+    color: var(--acento);
+    background: transparent;
+    border: 1px solid var(--borde);
+    text-decoration: none;
+}
+
+.boton-reportar-publicacion:hover {
+    color: var(--acento);
+    background: var(--fondo);
+}
+
+.indicador-reporte-enviado {
+    color: var(--texto);
+    background: var(--complementario);
+}
+
+.resumen-publicacion-reportada p {
+    overflow-wrap: anywhere;
+}
+
+.evidencia-mensaje-reporte {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--fondo);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    line-height: 1.55;
+}
+
+.vista-perfil-reportado {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.vista-perfil-reportado img {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.vista-perfil-reportado div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.vista-perfil-reportado p {
+    margin: 5px 0 0;
+}

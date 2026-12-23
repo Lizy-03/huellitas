@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Detalle de solicitud{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+
+        {% include "componentes/volver.html" with destino=retorno_solicitudes texto="Volver a solicitudes" %}
+        <h1 class="mt-3">Detalle de solicitud</h1>
+
+
+
+        <section class="panel-publicacion detalle-solicitud">
+
+            <div class="fila-categoria">
+
+                <span class="estado-moderacion estado-solicitud-{{ solicitud.estado }}">
+                    {{ solicitud.get_estado_display }}
+                </span>
+
+                <small>
+                    {{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}
+                </small>
+
+            </div>
+
+            <h2>{{ solicitud.publicacion }}</h2>
+
+            {% if publicacion_visible %}
+
+                <a href="{% enlace_desde 'publicaciones:detalle' solicitud.publicacion_id %}">
+                Ver publicación
+            </a>
+
+            {% endif %}
+
+            <hr>
+
+            <div class="grupo-campo">
+
+                <strong>Solicitante</strong>
+
+                <p>{{ solicitud.solicitante.get_full_name }}</p>
+
+            </div>
+
+            <div class="grupo-campo">
+
+                <strong>Motivo de adopción</strong>
+
+                <p>{{ solicitud.motivo|linebreaksbr }}</p>
+
+            </div>
+
+            <div class="grupo-campo">
+
+                <strong>¿Tiene otras mascotas?</strong>
+
+                <p>
+                    {{ solicitud.tiene_mascotas|yesno:"Sí,No" }}
+                </p>
+
+            </div>
+
+            <div class="grupo-campo">
+
+                <strong>Compromiso de cuidado</strong>
+
+                <p>
+                    {{ solicitud.compromiso|yesno:"Aceptado,No aceptado" }}
+                </p>
+
+            </div>
+
+            {% if solicitud.motivo_respuesta %}
+
+                <div class="grupo-campo">
+
+                    <strong>Motivo de respuesta</strong>
+
+                    <p>{{ solicitud.motivo_respuesta }}</p>
+
+                </div>
+
+            {% endif %}
+
+            {% if publicacion_visible %}
+
+                {% if solicitud.estado == "pendiente" or solicitud.estado == "aprobada" %}
+
+                    <a class="boton-perfil-secundario boton-contacto-publicacion"
+                        href="{% url 'mensajeria:contactar_solicitud' solicitud.id %}">
+
+            Enviar mensaje
+
+            <svg width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>
+
+                        </svg>
+
+                    </a>
+
+                {% endif %}
+
+            {% endif %}
+
+            {% include "publicaciones/acciones_solicitud.html" %}
+
+        </section>
+
+        {% if not es_propietario %}
+            <div class="mt-3">
+                <a class="boton-perfil-secundario"
+                    href="{% enlace_desde 'publicaciones:reportar_desde_solicitud' solicitud.id solicitud.publicacion_id %}">Reportar incidente o publicación</a>
+            </div>
+        {% endif %}
+    </div>
+
+{% endblock %}

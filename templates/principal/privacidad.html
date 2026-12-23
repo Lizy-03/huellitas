@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Política de privacidad{% endblock %}
+{% block contenido %}
+    <div class="container py-4">
+        <article class="documento-legal">
+            {% url "principal:inicio" as destino %}{% include "componentes/volver.html" with destino=destino texto="Volver al inicio" %}
+            <h1>Política de privacidad</h1>
+            {% include "componentes/texto_privacidad.html" %}
+        </article>
+    </div>
+{% endblock %}

@@ -1,0 +1,389 @@
+/* Identificación de reportes e infracciones, sin alterar los estados guardados. */
+.reporte-identificacion,
+.reporte-resultado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.reporte-identificacion > small {
+    font-size: .82rem;
+    opacity: .82;
+}
+
+.reporte-identificacion .reporte-secundario {
+    margin: 0;
+}
+
+.estado-reporte-confirmado {
+    background: #f5dfd4;
+    color: #873d2b;
+}
+
+[data-bs-theme="dark"] .estado-reporte-confirmado {
+    background: #633c2f;
+    color: #ffddca;
+}
+
+.reporte-codigo-infraccion {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--acento);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+/* Dos paneles: resolución y reportes que la sustentan. */
+.infraccion-subtitulo {
+    margin: 4px 0 0;
+    font-size: 1.05rem;
+}
+
+.infraccion-distribucion {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.infraccion-sancion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    color: var(--acento);
+}
+
+.infraccion-sancion svg {
+    flex-shrink: 0;
+}
+
+.infraccion-sancion small,
+.infraccion-sancion strong {
+    display: block;
+}
+
+.infraccion-sancion small {
+    color: var(--texto);
+    font-size: .83rem;
+}
+
+.infraccion-sancion strong {
+    font-size: 1.08rem;
+}
+
+.infraccion-cabecera-reportes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.infraccion-cabecera-reportes h2 {
+    margin: 0;
+}
+
+.infraccion-cantidad {
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    padding: 5px 9px;
+    border-radius: 10px;
+    background: var(--fondo);
+    font-weight: 700;
+}
+
+.infraccion-lista-reportes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.infraccion-lista-reportes > li + li {
+    border-top: 1px solid var(--borde);
+}
+
+.infraccion-enlace-reporte {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 6px;
+    color: var(--texto);
+    border-radius: 8px;
+    text-decoration: none;
+    min-height: 68px;
+}
+
+.infraccion-enlace-reporte:hover {
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+.infraccion-enlace-reporte > svg {
+    flex-shrink: 0;
+    color: var(--acento);
+}
+
+.infraccion-icono-reporte {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--fondo);
+    color: var(--acento);
+}
+
+.infraccion-reporte-texto {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 3px;
+    font-size: .92rem;
+}
+
+.infraccion-reporte-texto small {
+    font-size: .78rem;
+    opacity: .8;
+}
+
+.infraccion-reporte-titulo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.etiqueta-origen {
+    background: var(--complementario);
+    color: var(--texto);
+    font-size: .74rem;
+    padding: 3px 7px;
+}
+
+.infraccion-nota {
+    font-size: .85rem;
+    border-top: 1px solid var(--borde);
+    padding-top: 12px;
+    margin: 4px 0 0;
+}
+
+.infraccion-sin-reportes {
+    padding: 12px 0;
+}
+
+/* Lenguaje y distribución de la cuenta del usuario. */
+.estado-cuenta-resumen {
+    padding: 18px 20px;
+    margin-bottom: 22px;
+}
+
+.estado-cuenta-resumen strong {
+    font-size: 1.5rem;
+    color: var(--acento);
+}
+
+.estado-cuenta-resumen p {
+    margin: 5px 0 0;
+    font-size: .92rem;
+}
+
+.estado-cuenta-seccion {
+    margin: 22px 0 12px;
+    font-size: 1.4rem;
+}
+
+.datos-sancion-claros {
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    gap: 9px 14px;
+    align-items: baseline;
+}
+
+.datos-sancion-claros dd {
+    margin: 0;
+}
+
+/* La huella utiliza la paleta existente y no requiere descargar imágenes. */
+.banner-principal.banner-huellitas {
+    position: relative;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 36px clamp(24px, 4vw, 56px);
+    min-height: 260px;
+    overflow: hidden;
+}
+
+.banner-huellitas-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.banner-huellitas-marca {
+    color: var(--acento);
+    width: clamp(105px, 20vw, 210px);
+    height: auto;
+    flex-shrink: 0;
+    opacity: .75;
+    transform: rotate(-13deg);
+}
+
+@media (max-width: 991px) {
+    .infraccion-distribucion {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .banner-principal.banner-huellitas {
+        gap: 10px;
+        padding: 25px 20px;
+        min-height: 200px;
+    }
+
+    .banner-huellitas-marca {
+        width: clamp(74px, 24vw, 112px);
+    }
+
+    .banner-huellitas-texto h1 {
+        font-size: clamp(1.6rem, 6.7vw, 2rem);
+    }
+
+    .banner-huellitas-texto p {
+        font-size: .95rem;
+    }
+
+    .datos-sancion-claros {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .datos-sancion-claros dd {
+        margin: 3px 0 12px;
+    }
+
+    .datos-sancion-claros dd:last-child {
+        margin-bottom: 0;
+    }
+
+    .infraccion-enlace-reporte {
+        gap: 8px;
+    }
+
+    .infraccion-icono-reporte {
+        flex-basis: 34px;
+        width: 34px;
+        height: 34px;
+    }
+}
+
+.resumen-infracciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.resumen-infracciones > div {
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.resumen-infracciones span {
+    font-weight: 600;
+}
+
+.resumen-infracciones strong {
+    color: var(--acento);
+    font: 500 2rem/1.2 "Fredoka", sans-serif;
+}
+
+.resumen-infracciones small {
+    font-size: .86rem;
+}
+
+.historial-admin-infracciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.infraccion-historial-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.infraccion-historial-cabecera h3 {
+    margin: 0 0 3px;
+    font-size: 1.2rem;
+}
+
+.infraccion-historial-motivo {
+    margin: 13px 0;
+}
+
+.infraccion-historial-sancion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: baseline;
+    background: var(--fondo);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: .9rem;
+}
+
+.infraccion-historial-sancion p {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.infraccion-historial-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 15px;
+    font-size: .9rem;
+}
+
+.levantamiento-infraccion {
+    border-top: 1px solid var(--borde);
+    margin-top: 15px;
+    padding-top: 10px;
+}
+
+.levantamiento-infraccion summary {
+    cursor: pointer;
+}
+
+@media (max-width: 991px) {
+    .historial-admin-infracciones {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .resumen-infracciones {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

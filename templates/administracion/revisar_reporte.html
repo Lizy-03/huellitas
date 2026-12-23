@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+{% block titulo %}Detalle de reporte{% endblock %}
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gestion-reportes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pulido-final.css' %}?v=1">
+{% endblock %}
+{% block contenido %}
+    <div class="container py-4 gestion-reportes">
+        {% include "componentes/volver.html" with destino=retorno_listado texto="Volver a reportes" %}
+
+        <div class="reportes-cabecera">
+            <h1>Reporte de {{ tipo_texto|lower }} #{{ reporte.pk }}</h1>
+            <span class="estado-reporte {% if reporte.estado == 'atendido' %}estado-reporte-confirmado{% else %}estado-reporte-{{ reporte.estado }}{% endif %}">{% if reporte.estado == "atendido" %}Infracción confirmada{% else %}{{ reporte.get_estado_display }}{% endif %}</span>
+        </div>
+
+
+        <div class="reportes-detalle-grid">
+            <section class="reportes-panel reporte-bloque reporte-info">
+                <h2>Información del reporte</h2>
+                <dl class="reporte-datos">
+                    <dt>Reportado por</dt>
+                    <dd>{{ reporte.reportante.get_full_name }}</dd>
+                    <dt>Fecha de envío</dt>
+                    <dd>{{ reporte.fecha_creacion|date:"d/m/Y H:i" }}</dd>
+                    <dt>Motivo</dt>
+                    <dd>{{ reporte.get_motivo_display }}</dd>
+                    {% if reporte.detalle %}
+                        <dt>Información adicional</dt>
+                        <dd>{{ reporte.detalle|linebreaksbr }}</dd>
+                    {% endif %}
+                </dl>
+            </section>
+
+            <section class="reportes-panel reporte-bloque reporte-evidencia">
+                {% if tipo == "publicacion" %}
+                    <h2>Publicación reportada</h2>
+                    {% if evidencia %}
+                        <p class="reporte-nota">Información registrada al enviar el reporte.</p>
+                        <dl class="reporte-datos">
+                            <dt>Mascota</dt>
+                            <dd>{{ evidencia.nombre }} · {{ evidencia.especie }}</dd>
+                            <dt>Autor</dt>
+                            <dd>{{ evidencia.autor }}</dd>
+                            <dt>Tipo de publicación</dt>
+                            <dd>{{ evidencia.categoria }}</dd>
+                            <dt>Estado del caso</dt>
+                            <dd>{{ evidencia.estado_caso }}</dd>
+                            <dt>Sexo y edad</dt>
+                            <dd>{{ evidencia.sexo }} · {{ evidencia.edad }}</dd>
+                            <dt>Tamaño</dt>
+                            <dd>{{ evidencia.tamano }}</dd>
+                            <dt>Ubicación</dt>
+                            <dd>{{ evidencia.ubicacion }}</dd>
+                            {% if evidencia.fecha_evento %}
+                                <dt>Fecha de pérdida o hallazgo</dt>
+                                <dd>{{ evidencia.fecha_evento }}</dd>
+                            {% endif %}
+                            {% if evidencia.descripcion %}
+                                <dt>Descripción</dt>
+                                <dd>{{ evidencia.descripcion|linebreaksbr }}</dd>
+                            {% endif %}
+                            {% if evidencia.caracteristicas %}
+                                <dt>Características distintivas</dt>
+                                <dd>{{ evidencia.caracteristicas|linebreaksbr }}</dd>
+                            {% endif %}
+                            <dt>Salud</dt>
+                            <dd>Vacunación: {{ evidencia.vacunada }} · Esterilización: {{ evidencia.esterilizada }} · Desparasitación: {{ evidencia.desparasitada }}</dd>
+                        </dl>
+                    {% else %}
+                        <p class="reporte-nota">Reporte anterior a la conservación de evidencias. No se dispone de una copia histórica. El contenido actual se muestra solo como referencia, no como prueba del contenido anterior.</p>
+                        {% include "publicaciones/contenido_detalle.html" %}
+                    {% endif %}
+                {% elif tipo == "mensaje" %}
+                    <h2>Mensaje reportado</h2>
+                    <dl class="reporte-datos">
+                        <dt>Remitente</dt>
+                        <dd>{{ reporte.mensaje.remitente.get_full_name }}</dd>
+                        <dt>Publicación relacionada</dt>
+                        <dd>{{ reporte.mensaje.conversacion.publicacion }}</dd>
+                        <dt>Enviado el</dt>
+                        <dd>{{ reporte.mensaje.fecha_envio|date:"d/m/Y H:i" }}</dd>
+                    </dl>
+                    <div class="reporte-mensaje">{{ reporte.mensaje.texto }}</div>
+                {% else %}
+                    <h2>Perfil reportado</h2>
+                    {% if perfil_modificado %}
+                        <p class="reporte-nota">El perfil fue modificado. Se muestran los datos registrados al enviar el reporte.</p>
+                    {% endif %}
+                    <div class="reporte-perfil-evidencia">
+                        <dl class="reporte-datos">
+                            <dt>Nombre registrado</dt>
+                            <dd>{{ reporte.nombre_evidencia }}</dd>
+                            {% if reporte.ubicacion_evidencia %}
+                                <dt>Ubicación</dt>
+                                <dd>{{ reporte.ubicacion_evidencia }}</dd>
+                            {% endif %}
+                            {% if reporte.descripcion_evidencia %}
+                                <dt>Sobre mí</dt>
+                                <dd>{{ reporte.descripcion_evidencia|linebreaksbr }}</dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+                {% endif %}
+                {% if faltan_originales %}
+                    <p class="reporte-nota">No se conservaron todas las imágenes originales. No confirmes una infracción sin evidencia suficiente.</p>
+                {% endif %}
+                {% if originales %}
+                    <h3>Imágenes originales</h3>
+                    <div class="evidencia-galeria">
+                        {% for foto in originales %}<a href="{% url 'administracion:imagen_evidencia' foto.pk %}" data-ampliar-imagen><img src="{% url 'administracion:imagen_evidencia' foto.pk %}" alt="Imagen reportada {{ foto.orden }}"></a>{% endfor %}
+                    </div>
+                {% endif %}
+                {% if adjuntas %}
+                    <h3>Evidencia aportada por el reportante</h3>
+                    <p class="reporte-nota">Imágenes aportadas por el usuario; requieren verificación.</p>
+                    <div class="evidencia-galeria">
+                        {% for foto in adjuntas %}<a href="{% url 'administracion:imagen_evidencia' foto.pk %}" data-ampliar-imagen><img src="{% url 'administracion:imagen_evidencia' foto.pk %}" alt="Evidencia adjunta {{ foto.orden }}"></a>{% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="reportes-panel reporte-bloque reporte-decision">
+                <h2>Revisión administrativa</h2>
+                {% if infraccion %}
+                    <p class="reporte-nota">
+                        {% if reporte.estado == "atendido" %}Este reporte está asociado a la infracción administrativa{% else %}Este hecho ya tiene una infracción administrativa registrada:{% endif %}
+                        <a href="{% enlace_desde 'administracion:detalle_infraccion' infraccion.pk %}">INF-{{ infraccion.pk|stringformat:"04d" }}</a>.
+                    Los reportes del mismo hecho no generan una infracción adicional.</p>
+                {% endif %}
+                {% if reporte.estado == "pendiente" %}
+                    <form method="post"
+                        class="reporte-revision"
+                        data-confirmacion="¿Registrar esta decisión? Si confirmas una infracción nueva, se aplicará la sanción correspondiente.">
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+                        <div>
+                            {{ form.accion.label_tag }}
+                            {{ form.accion }}
+                            {{ form.accion.errors }}
+                            {% if not infraccion %}
+                                <div class="mt-2">{{ form.anterior.label_tag }}{{ form.anterior }}{{ form.anterior.errors }}<small class="reporte-secundario">Selecciona una infracción anterior solo si el reporte describe exactamente el mismo hecho, aunque sea otro tipo de contenido. Si es una conducta distinta, evalúala como hecho nuevo.</small></div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {{ form.motivo.label_tag }}
+                            {{ form.motivo }}
+                            {{ form.motivo.errors }}
+                            <p class="reporte-nota">El motivo quedará registrado en el historial administrativo. Si se confirma una infracción nueva, se comunicará al usuario sancionado. Explica la conducta y la norma incumplida. No incluyas la identidad de quien reportó.</p>
+                        </div>
+                        <button class="boton-perfil" type="submit">Registrar decisión</button>
+                    </form>
+                {% else %}
+                    <dl class="reporte-datos">
+                        <dt>Decisión</dt>
+                        <dd>
+                            {% if reporte.estado == "atendido" %}Infracción confirmada{% else %}Reporte desestimado{% endif %}
+                        </dd>
+                        <dt>Revisado por</dt>
+                        <dd>{{ reporte.revisado_por.get_full_name }}</dd>
+                        <dt>Fecha de revisión</dt>
+                        <dd>{{ reporte.fecha_revision|date:"d/m/Y H:i" }}</dd>
+                        <dt>Motivo de la decisión</dt>
+                        <dd>{{ reporte.motivo_resolucion|linebreaksbr }}</dd>
+                    </dl>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+{% block titulo %}Gestión de reportes{% endblock %}
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gestion-reportes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pulido-final.css' %}?v=1">
+{% endblock %}
+{% block contenido %}
+    <div class="container py-4 gestion-reportes">
+        <div class="reportes-cabecera">
+            <h1>Gestión de reportes</h1>
+            <a href="{% url 'administracion:moderacion' %}" class="boton-perfil-secundario">Moderación de publicaciones</a>
+        </div>
+
+        <form method="get" class="reportes-filtros">
+            <div>
+                <label for="tipo-reporte">Tipo de reporte</label>
+                <select id="tipo-reporte" name="tipo">
+                    <option value="">Todos</option>
+                    {% for valor, nombre in tipos %}
+                        <option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="estado-reporte">Decisión</label>
+                <select id="estado-reporte" name="estado">
+                    <option value="">Todos</option>
+                    {% for valor, nombre in estados %}
+                        <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="boton-perfil" type="submit">Filtrar</button>
+            <a href="{% url 'administracion:reportes' %}?estado=" class="boton-perfil-secundario">Ver todos</a>
+        </form>
+
+
+
+        <p class="reportes-total">{{ pagina.paginator.count }} reporte{{ pagina.paginator.count|pluralize:"s" }}</p>
+
+        {% if reportes %}
+            <div class="reportes-panel">
+                <table class="tabla-reportes">
+                    <thead>
+                        <tr>
+                            <th scope="col">Reporte</th>
+                            <th scope="col">Cuenta reportada</th>
+                            <th scope="col">Reportado por</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Decisión e infracción</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reporte in reportes %}
+                            <tr>
+                                <td data-label="Reporte">
+                                    <div class="reporte-identificacion">
+                                        <small>Reporte de {{ reporte.tipo_texto|lower }} #{{ reporte.id_reporte }}</small>
+                                        <strong>{{ reporte.referencia }}</strong>
+                                        <span class="reporte-secundario">{{ reporte.motivo_texto }}</span>
+                                    </div>
+                                </td>
+                                <td data-label="Cuenta reportada">{{ reporte.nombre_reportado }}</td>
+                                <td data-label="Reportado por">{{ reporte.nombre_reportante }}</td>
+                                <td data-label="Fecha">{{ reporte.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                <td data-label="Decisión e infracción">
+                                    <div class="reporte-resultado">
+                                        <span class="estado-reporte {% if reporte.estado == 'atendido' %}estado-reporte-confirmado{% else %}estado-reporte-{{ reporte.estado }}{% endif %}">{{ reporte.estado_texto }}</span>
+                                        {% if reporte.infraccion_id %}
+                                            <a class="reporte-codigo-infraccion"
+                                                href="{% enlace_desde 'administracion:detalle_infraccion' reporte.infraccion_id %}"
+                                                title="Ver infracción y reportes asociados">
+                                    INF-{{ reporte.infraccion_id|stringformat:"04d" }}
+                                                <svg width="14"
+                                                    height="14"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    aria-hidden="true">
+                                                    <path d="m9 18 6-6-6-6"/>
+                                                </svg>
+                                            </a>
+                                        {% elif reporte.estado == "atendido" %}
+                                            <small class="reporte-secundario">Vínculo no registrado</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td data-label="Acción">
+                                    <a class="reporte-ver"
+                                        href="{% url 'administracion:revisar_reporte' reporte.tipo_reporte reporte.id_reporte %}?tipo_lista={{ tipo|urlencode }}&amp;estado_lista={{ estado|urlencode }}&amp;pagina_lista={{ pagina.number }}&amp;volver={{ request.get_full_path|urlencode:"" }}">
+                                        {% if reporte.estado == "pendiente" %}Revisar{% else %}Ver detalle{% endif %}
+                                        <svg width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true">
+                                            <path d="m9 18 6-6-6-6"/>
+                                        </svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="reportes-panel reportes-vacio">
+                <h2>No hay reportes</h2>
+                <p>No se encontraron reportes con estos filtros.</p>
+            </div>
+        {% endif %}
+
+        {% if pagina.paginator.num_pages > 1 %}
+            <nav class="reportes-paginacion" aria-label="Paginación de reportes">
+                {% if pagina.has_previous %}
+                    <a href="?tipo={{ tipo }}&amp;estado={{ estado }}&amp;pagina={{ pagina.previous_page_number }}">Anterior</a>
+                {% endif %}
+                <span>{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if pagina.has_next %}
+                    <a href="?tipo={{ tipo }}&amp;estado={{ estado }}&amp;pagina={{ pagina.next_page_number }}">Siguiente</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

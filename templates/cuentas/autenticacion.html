@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}
+    {% if es_registro %}
+        Crear cuenta
+    {% else %}
+        Iniciar sesión
+    {% endif %}
+{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet"
+        href="{% static 'css/cuentas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ajustes-pruebas.css' %}?v=1">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-5">
+
+        <section class="tarjeta-autenticacion">
+
+            <div class="panel-ilustracion">
+                <h2>Huellitas</h2>
+                <h3>Camino a casa</h3>
+                <p>Cada huellita merece un hogar.</p>
+            </div>
+
+            <div class="panel-formulario">
+
+                {% if es_registro %}
+                    <h1>Crear cuenta</h1>
+                    <p>Forma parte de nuestra comunidad.</p>
+                {% else %}
+                    <h1>Bienvenido de nuevo</h1>
+                    <p>Nos alegra tenerte aquí.</p>
+                {% endif %}
+
+                <form method="post" class="formulario-cuenta">
+
+                    {% csrf_token %}
+
+                    {% if es_registro %}
+                        {{ form.non_field_errors }}
+                        {% for campo in form %}
+                            {% if campo.name != "terminos" and campo.name != "privacidad" %}
+                                <div class="grupo-campo">{{ campo.label_tag }}{{ campo }}{{ campo.errors }}{% if campo.help_text %}
+                                        <div class="helptext">{{ campo.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        {% include "componentes/consentimientos_documentos.html" %}
+                    {% else %}
+                        {{ form.as_p }}
+                    {% endif %}
+
+                    {% if not es_registro %}
+                        <div class="enlace-recuperacion">
+                            <a href="{% url 'cuentas:recuperar' %}">
+                        ¿Olvidaste tu contraseña?
+                        </a>
+                        </div>
+                    {% endif %}
+
+                    {% if not es_registro %}
+                        <input type="hidden"
+                            name="next"
+                            value="{{ next }}">
+                    {% endif %}
+
+                    <button type="submit" class="boton-principal">
+                        {% if es_registro %}
+                        Crear cuenta
+                    {% else %}
+                        Iniciar sesión
+                    {% endif %}
+                    </button>
+
+                </form>
+
+                <div class="enlace-alternativo">
+
+                    {% if es_registro %}
+                    ¿Ya tienes una cuenta?
+                    <a href="{% url 'cuentas:login' %}">
+                        Inicia sesión
+                    </a>
+                    {% else %}
+                    ¿Todavía no tienes una cuenta?
+                    <a href="{% url 'cuentas:registro' %}">
+                        Regístrate
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+{% endblock %}
+
+{% block scripts %}{{ block.super }}<script src="{% static 'js/ajustes-pruebas.js' %}?v=1" defer></script>
+{% endblock %}

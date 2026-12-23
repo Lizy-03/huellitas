@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Gestionar cuenta{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/cuentas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/configuracion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-5">
+        {% url "cuentas:configuracion" as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Configuración" %}
+
+
+        <section class="editor-perfil">
+
+            {% if estado == "cambiar_correo" %}
+
+                <h1>Cambiar correo electrónico</h1>
+
+                <p>Correo actual: <strong>{{ user.email }}</strong></p>
+
+                <p>
+                Introduce tu nuevo correo y confirma tu contraseña.
+                Tu correo actual seguirá funcionando hasta que
+                confirmes el nuevo.
+            </p>
+
+                <form method="post" class="formulario-cuenta">
+
+                    {% csrf_token %}
+                    {{ form.as_p }}
+
+                    <button type="submit" class="boton-principal">
+                    Enviar enlace de confirmación
+                </button>
+
+                </form>
+
+            {% elif estado == "correo_enviado" %}
+
+                <h1>Revisa tu nuevo correo</h1>
+
+                <p>Enviamos un enlace de confirmación a:</p>
+
+                <p><strong>{{ nuevo_correo }}</strong></p>
+
+                <p>
+                El enlace estará disponible durante 60 minutos.
+                Tu correo actual todavía no ha cambiado.
+            </p>
+
+            {% elif estado == "confirmar_correo" %}
+
+                <h1>Confirma tu nuevo correo</h1>
+
+                <p>Tu nuevo correo electrónico será:</p>
+
+                <p><strong>{{ nuevo_correo }}</strong></p>
+
+                <form method="post" class="formulario-cuenta">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="boton-principal">
+                    Confirmar cambio
+                </button>
+
+                </form>
+
+            {% elif estado == "correo_invalido" %}
+
+                <h1>Enlace no disponible</h1>
+
+                <p>
+                El enlace ha expirado, ya fue utilizado o no
+                corresponde a tu cuenta.
+            </p>
+
+                <a class="boton-principal"
+                    href="{% url 'cuentas:cambiar_correo' %}">
+                Solicitar otro enlace
+            </a>
+
+            {% elif estado == "solicitar_eliminacion" %}
+
+                <h1>Solicitar eliminación de cuenta</h1>
+
+                <div class="advertencia-eliminacion">
+
+                    <h3>Antes de continuar</h3>
+
+                    <p>
+                    Se registrará una solicitud de eliminación
+                    de tu cuenta y de los datos asociados.
+                </p>
+
+                    <p>
+                    Tu cuenta seguirá activa mientras la solicitud
+                    esté pendiente. Puedes cancelarla desde
+                    Configuración.
+                </p>
+
+                </div>
+
+                <form method="post" class="formulario-cuenta">
+
+                    {% csrf_token %}
+                    {{ form.as_p }}
+
+                    <button type="submit" class="boton-peligro">
+                    Solicitar eliminación
+                </button>
+
+                </form>
+
+            {% endif %}
+
+            <div class="enlace-alternativo">
+
+                <a href="{% url 'cuentas:configuracion' %}">
+                Volver a Configuración
+            </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+{% endblock %}

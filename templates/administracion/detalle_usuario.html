@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Historial de infracciones{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gestion-reportes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pulido-final.css' %}?v=1">
+{% endblock %}
+
+{% block contenido %}
+    <div class="container py-4 gestion-reportes">
+        {% url 'administracion:usuarios' as destino %}
+        {% include "componentes/volver.html" with destino=destino texto="Volver a Usuarios y sanciones" %}
+
+        <div class="reportes-cabecera">
+            <div>
+                <h1>{{ cuenta.get_full_name }}</h1>
+                <p class="infraccion-subtitulo">{{ cuenta.email }}</p>
+            </div>
+            {% if not cuenta.is_active %}
+                <span class="estado-reporte estado-reporte-desestimado">Desactivada</span>
+            {% elif vigentes %}
+                <span class="estado-reporte estado-reporte-pendiente">Restringida</span>
+            {% else %}
+                <span class="estado-reporte estado-reporte-atendido">Activa</span>
+            {% endif %}
+        </div>
+
+        <div class="resumen-infracciones">
+            <div class="reportes-panel">
+                <span>Infracciones de los últimos seis meses</span>
+                <strong>{{ computables }}</strong>
+                <small>Se tienen en cuenta para nuevas sanciones.</small>
+            </div>
+            <div class="reportes-panel">
+                <span>Historial completo</span>
+                <strong>{{ pagina.paginator.count }}</strong>
+                <small>Incluye las infracciones anteriores a ese período.</small>
+            </div>
+        </div>
+
+        <h2 class="estado-cuenta-seccion">Historial de infracciones</h2>
+        <div class="historial-admin-infracciones">
+            {% for infraccion in pagina %}
+                <article class="reportes-panel reporte-bloque">
+                    <div class="infraccion-historial-cabecera">
+                        <div>
+                            <h3>INF-{{ infraccion.pk|stringformat:"04d" }} · {{ infraccion.get_tipo_display }}</h3>
+                            <small>{{ infraccion.fecha_confirmacion|date:"d/m/Y H:i" }} · {{ infraccion.administrador.get_full_name }}</small>
+                        </div>
+                        {% if infraccion.fecha_confirmacion > limite_computo and infraccion.fecha_confirmacion <= ahora_computo %}
+                            <span class="estado-reporte estado-reporte-pendiente">Cuenta para nuevas sanciones</span>
+                        {% else %}
+                            <span class="estado-reporte estado-reporte-desestimado">Solo historial</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="infraccion-historial-motivo">{{ infraccion.motivo|linebreaksbr }}</p>
+
+                    {% if infraccion.sancion %}
+                        <div class="infraccion-historial-sancion">
+                            <strong>{{ infraccion.sancion.get_nivel_display }}</strong>
+                            {% if infraccion.sancion.levantada_en %}
+                                <span>Levantada el {{ infraccion.sancion.levantada_en|date:"d/m/Y H:i" }}</span>
+                                <p>{{ infraccion.sancion.motivo_levantamiento }}</p>
+                            {% elif infraccion.sancion.pk in vigentes %}
+                                <span>Vigente{% if infraccion.sancion.fin %} hasta {{ infraccion.sancion.fin|date:"d/m/Y H:i" }}{% else %} hasta revisión administrativa{% endif %}</span>
+                            {% elif infraccion.sancion.nivel > 1 %}
+                                <span>Finalizada{% if infraccion.sancion.fin %} el {{ infraccion.sancion.fin|date:"d/m/Y H:i" }}{% endif %}</span>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <p class="reporte-secundario">Sin sanción registrada.</p>
+                    {% endif %}
+
+                    <div class="infraccion-historial-acciones">
+                        <a class="reporte-ver" href="{% enlace_desde 'administracion:detalle_infraccion' infraccion.pk %}">Ver infracción y reportes</a>
+                        <a class="reporte-ver" href="{% enlace_desde 'administracion:revisar_reporte' infraccion.tipo infraccion.reporte_origen_id %}">Reporte de {{ infraccion.get_tipo_display|lower }} #{{ infraccion.reporte_origen_id }}</a>
+                    </div>
+
+                    {% if infraccion.sancion and infraccion.sancion.pk in vigentes %}
+                        <details class="levantamiento-infraccion">
+                            <summary class="reporte-ver">Levantar sanción</summary>
+                            <form method="post"
+                                action="{% enlace_desde 'administracion:levantar_sancion' infraccion.sancion.pk %}"
+                                class="reporte-revision mt-2"
+                                data-confirmacion="¿Levantar esta sanción? El historial de la infracción se conservará.">
+                                {% csrf_token %}
+                                <label for="motivo-{{ infraccion.pk }}">Motivo del levantamiento</label>
+                                <textarea id="motivo-{{ infraccion.pk }}" name="motivo" required maxlength="500" rows="3"></textarea>
+                                <button type="submit" class="boton-perfil-secundario">Confirmar levantamiento</button>
+                            </form>
+                        </details>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p>No registra infracciones.</p>
+            {% endfor %}
+        </div>
+
+        {% if pagina.paginator.num_pages > 1 %}
+            <nav class="reportes-paginacion" aria-label="Páginas del historial">
+                {% if pagina.has_previous %}
+                    <a href="?pagina={{ pagina.previous_page_number }}{% if request.GET.volver %}&amp;volver={{ request.GET.volver|urlencode:"" }}{% endif %}">Anterior</a>
+                {% endif %}
+                <span>{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if pagina.has_next %}
+                    <a href="?pagina={{ pagina.next_page_number }}{% if request.GET.volver %}&amp;volver={{ request.GET.volver|urlencode:"" }}{% endif %}">Siguiente</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

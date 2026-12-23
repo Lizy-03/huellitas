@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Mis publicaciones{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/filtros-propios.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+        {% url "cuentas:mi_perfil" as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Mi perfil" %}
+
+
+        <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+            <h1>Mis publicaciones</h1>
+
+            {% if user.correo_verificado and user.rol == "usuario" %}
+
+                <a class="boton-perfil" href="{% enlace_desde 'publicaciones:crear' %}">
+            Crear publicación
+        </a>
+
+            {% endif %}
+
+        </div>
+
+
+
+        <form method="get"
+            class="filtros-propios"
+            action="{% url 'publicaciones:mis_publicaciones' %}">
+            {% if filtros.volver %}<input type="hidden" name="volver" value="{{ filtros.volver }}">{% endif %}
+            <div class="filtro-propio-campo">
+                <label for="filtro-nombre">Buscar</label>
+                <input type="search"
+                    name="q"
+                    id="filtro-nombre"
+                    placeholder="Nombre o ubicación"
+                    maxlength="100"
+                    value="{{ filtros.q }}">
+            </div>
+            <div class="filtro-propio-campo">
+                <label for="filtro-categoria-propia">Categoría</label>
+                <select name="categoria" id="filtro-categoria-propia">
+                    <option value="">Todas</option>
+                    {% for valor, etiqueta in categorias %}
+                        <option value="{{ valor }}"{% if filtros.categoria == valor %} selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filtro-propio-campo">
+                <label for="filtro-estado-propio">Estado</label>
+                <select name="estado" id="filtro-estado-propio">
+                    <option value="">Todos</option>
+                    {% for valor, etiqueta in estados %}
+                        <option value="{{ valor }}"{% if filtros.estado == valor %} selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filtros-propios-acciones">
+                <button type="submit" class="boton-perfil">Buscar</button>
+                {% if hay_filtros %}
+                    <a href="{% url 'publicaciones:mis_publicaciones' %}{% if filtros.volver %}?volver={{ filtros.volver|urlencode:"" }}{% endif %}"
+                        class="boton-perfil-secundario">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <p class="resultado-filtros-propios">
+            {% if pagina.paginator.count == 1 %}1 publicación{% else %}{{ pagina.paginator.count }} publicaciones{% endif %}
+        </p>
+
+        <div class="cuadricula-publicaciones">
+
+            {% for publicacion in publicaciones %}
+
+                <article class="tarjeta-publicacion tarjeta-publicacion-propia">
+
+                    {% with foto=publicacion.fotografias.first %}
+
+                        {% if foto %}
+
+                            <img class="foto-tarjeta" src="{% url 'publicaciones:foto' foto.id %}" alt="{{ publicacion }}">
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                    <div class="contenido-tarjeta">
+
+                        {% include "publicaciones/etiqueta_catalogo.html" %}
+
+                        <h2>{{ publicacion }}</h2>
+
+                        <p>
+                            {{ publicacion.get_especie_display }}
+                    · {{ publicacion.ubicacion }}
+                        </p>
+
+                        <span class="estado-moderacion">
+                            {% include "publicaciones/estado_publicacion_propia.html" %}
+                        </span>
+
+                        <p class="ayuda-campo mt-3">
+                    Creada el {{ publicacion.fecha_creacion|date:"d/m/Y H:i" }}
+                        </p>
+
+                        {% if publicacion.estado_moderacion == "rechazada" %}
+
+                            <div class="motivo-rechazo">
+
+                                <strong>Motivo del rechazo</strong>
+
+                                <p>{{ publicacion.motivo_moderacion }}</p>
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="acciones-tarjeta-propia">
+
+                            <a class="boton-perfil" href="{% url 'publicaciones:gestionar' publicacion.id %}{{ sufijo_gestion }}">
+                        Gestionar publicación
+                    </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="estado-vacio">
+                    {% include "componentes/vacio_icono.html" %}
+
+                    {% if hay_filtros %}
+                        <h3>No se encontraron publicaciones</h3>
+                        <p>Prueba con otra búsqueda o cambia los filtros.</p>
+                        <a class="boton-perfil-secundario"
+                            href="{% url 'publicaciones:mis_publicaciones' %}{% if filtros.volver %}?volver={{ filtros.volver|urlencode:"" }}{% endif %}">Ver todas</a>
+                    {% else %}
+                        <h3>Todavía no tienes publicaciones</h3>
+                        <p>Tus avisos aparecerán aquí.</p>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if pagina.paginator.num_pages > 1 %}
+            <nav class="paginacion-propia" aria-label="Paginación de mis publicaciones">
+                {% if url_anterior %}
+                    <a class="boton-perfil-secundario" href="{{ url_anterior }}">Anterior</a>
+                {% endif %}
+                <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if url_siguiente %}
+                    <a class="boton-perfil-secundario" href="{{ url_siguiente }}">Siguiente</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+    </div>
+
+{% endblock %}

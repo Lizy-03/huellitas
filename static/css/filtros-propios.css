@@ -1,0 +1,85 @@
+.filtros-propios {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) minmax(140px, 1fr) minmax(190px, 1.3fr) auto;
+    gap: 1rem;
+    align-items: end;
+    padding: 1rem;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    margin-bottom: 1rem;
+}
+
+.filtro-propio-campo {
+    min-width: 0;
+}
+
+.filtro-propio-campo label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .4rem;
+    font-size: .9rem;
+}
+
+.filtro-propio-campo input,
+.filtro-propio-campo select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    padding: .55rem .7rem;
+    color: var(--texto);
+    background: var(--fondo);
+    font: inherit;
+}
+
+.filtro-propio-campo input:focus-visible,
+.filtro-propio-campo select:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+}
+
+.filtros-propios-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+.filtros-propios-acciones .boton-perfil,
+.filtros-propios-acciones .boton-perfil-secundario {
+    width: auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.resultado-filtros-propios {
+    font-size: .9rem;
+    margin: 0 0 1rem;
+}
+
+.paginacion-propia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .8rem;
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 991px) {
+    .filtros-propios {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .filtros-propios {
+        grid-template-columns: 1fr;
+        gap: .75rem;
+    }
+}

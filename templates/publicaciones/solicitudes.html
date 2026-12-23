@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Solicitudes de adopción{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}?v=4">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+        {% url "principal:inicio" as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Volver al inicio" %}
+
+
+        <h1>Solicitudes de adopción</h1>
+
+        <div class="barra-solicitudes">
+
+            <nav class="pestanas-solicitudes"
+                aria-label="Tipo de solicitudes">
+
+                <a href="?bandeja=recibidas{% if request.GET.volver %}&amp;volver={{ request.GET.volver|urlencode:"" }}{% endif %}"
+                    class="pestana-solicitud {% if bandeja == 'recibidas' %}activa{% endif %}">
+                Recibidas
+                {% include "publicaciones/contador_solicitudes.html" with etiqueta="Recibidas" %}
+                </a>
+
+                <a href="?bandeja=enviadas{% if request.GET.volver %}&amp;volver={{ request.GET.volver|urlencode:"" }}{% endif %}"
+                    class="pestana-solicitud {% if bandeja == 'enviadas' %}activa{% endif %}">
+                Enviadas
+            </a>
+
+            </nav>
+
+            <form method="get"
+                id="form-filtro-solicitudes"
+                class="filtro-solicitudes">
+
+                <input type="hidden"
+                    name="bandeja"
+                    value="{{ bandeja }}">
+
+                {% if request.GET.volver %}<input type="hidden" name="volver" value="{{ request.GET.volver }}">{% endif %}
+
+                <label for="filtro-estado">
+                Estado
+            </label>
+
+                <select name="estado"
+                    id="filtro-estado">
+
+                    <option value="">
+                    Todos
+                </option>
+
+                    {% for valor, etiqueta in estados %}
+
+                        {% if valor == estado %}
+
+                            <option value="{{ valor }}" selected>
+                                {{ etiqueta }}
+                            </option>
+
+                        {% else %}
+
+                            <option value="{{ valor }}">
+                                {{ etiqueta }}
+                            </option>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </select>
+
+                <noscript>
+
+                    <button class="boton-perfil-secundario"
+                        type="submit">
+
+                        <svg width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M4 7h16M7 12h10M10 17h4"/>
+
+                        </svg>
+
+                    Filtrar
+
+                </button>
+
+                </noscript>
+
+            </form>
+
+        </div>
+
+        <div class="grupos-solicitudes">
+
+            {% for mascota in grupos %}
+
+                <section class="grupo-solicitudes">
+
+                    <header class="cabecera-grupo-solicitudes">
+
+                        {% if mascota.estado_moderacion == "aprobada" and mascota.autor.is_active and mascota.autor.correo_verificado %}
+
+                            {% with foto=mascota.fotografias.first %}
+                                {% if foto %}
+                                    <img class="foto-grupo-solicitudes"
+                                        src="{% url 'publicaciones:foto' foto.id %}"
+                                        alt="{{ mascota }}">
+                                {% endif %}
+                            {% endwith %}
+
+                        {% endif %}
+
+                        <div class="datos-grupo-solicitudes">
+                            <h2>{{ mascota }}</h2>
+                            <p>{{ mascota.get_especie_display }} · {{ mascota.ubicacion }}</p>
+                            <small>{{ mascota.get_estado_caso_display }}</small>
+                        </div>
+
+                        <span class="cantidad-grupo-solicitudes">
+                            {{ mascota.solicitudes_grupo|length }}
+                        solicitud{{ mascota.solicitudes_grupo|length|pluralize:"es" }}
+                        </span>
+
+                    </header>
+
+                    <div class="filas-grupo-solicitudes">
+
+                        {% for solicitud in mascota.solicitudes_activas %}
+                            {% include "publicaciones/fila_solicitud.html" %}
+                        {% endfor %}
+
+                        {% if mascota.solicitudes_historicas %}
+                            <details class="historial-desplegable historial-solicitudes"
+                                {% if estado == "rechazada" or estado == "cancelada" or estado == "completada" %}open{% endif %}>
+                                <summary>Historial de solicitudes ({{ mascota.solicitudes_historicas|length }})</summary>
+                                {% for solicitud in mascota.solicitudes_historicas %}
+                                    {% include "publicaciones/fila_solicitud.html" %}
+                                {% endfor %}
+                            </details>
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            {% empty %}
+
+                <div class="estado-vacio">
+                    {% include "componentes/vacio_icono.html" %}
+                    <h3>No hay solicitudes</h3>
+                    <p>No encontramos solicitudes en este apartado.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if pagina.paginator.num_pages > 1 %}
+
+            <nav class="d-flex justify-content-center align-items-center gap-3 mt-4"
+                aria-label="Paginación de solicitudes">
+
+                {% if pagina.has_previous %}
+
+                    <a href="?bandeja={{ bandeja }}&amp;estado={{ estado }}&amp;pagina={{ pagina.previous_page_number }}{% if request.GET.volver %}&amp;volver={{ request.GET.volver|urlencode:"" }}{% endif %}">
+                    Anterior
+                </a>
+
+                {% endif %}
+
+                <span>
+                    {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+                </span>
+
+                {% if pagina.has_next %}
+
+                    <a href="?bandeja={{ bandeja }}&amp;estado={{ estado }}&amp;pagina={{ pagina.next_page_number }}{% if request.GET.volver %}&amp;volver={{ request.GET.volver|urlencode:"" }}{% endif %}">
+                    Siguiente
+                </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/solicitudes.js' %}?v=3" defer></script>
+{% endblock %}

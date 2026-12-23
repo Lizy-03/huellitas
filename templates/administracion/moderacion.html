@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Moderación{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+
+        <h1>Moderación de publicaciones</h1>
+
+        <p>
+            {{ publicaciones.count }} publicaciones pendientes de revisión.
+    </p>
+
+
+
+        <div class="cuadricula-publicaciones">
+
+            {% for publicacion in publicaciones %}
+
+                <article class="tarjeta-publicacion">
+
+                    {% with foto=publicacion.fotografias.first %}
+
+                        {% if foto %}
+
+                            <img class="foto-tarjeta"
+                                src="{% url 'publicaciones:foto' foto.id %}"
+                                alt="{{ publicacion }}">
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                    <div class="contenido-tarjeta">
+
+                        <span class="etiqueta-categoria">
+                            {{ publicacion.get_categoria_display }}
+                        </span>
+
+                        <h2>{{ publicacion }}</h2>
+
+                        <p>{{ publicacion.autor.get_full_name }}</p>
+
+                        <p class="ayuda-campo">
+                            {{ publicacion.fecha_creacion|date:"d/m/Y H:i" }}
+                        </p>
+
+                        <a class="boton-perfil"
+                            href="{% enlace_desde 'administracion:revisar_publicacion' publicacion.id %}">
+                        Revisar publicación
+                    </a>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="estado-vacio">
+                    {% include "componentes/vacio_icono.html" %}
+
+                    <h3>No hay publicaciones pendientes</h3>
+
+                    <p>Estás al día con las revisiones.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% if user.is_authenticated and user.is_active and user.rol == "usuario" %}
+
+    <form method="post"
+        action="{% url 'publicaciones:gestionar_guardada' publicacion.id %}"
+        class="form-guardar"
+        data-publicacion="{{ publicacion.id }}">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+            name="siguiente"
+            value="{{ request.get_full_path }}">
+
+        {% if publicacion.id in ids_guardadas %}
+
+            <button type="submit"
+                name="accion"
+                value="quitar"
+                class="abrir-publicacion boton-guardar marcador-activo"
+                aria-label="Quitar de guardadas"
+                title="Quitar de guardadas"
+                aria-pressed="true">
+
+                <svg width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/>
+
+                </svg>
+
+                {% if mostrar_texto %}
+                    <span>Guardada</span>
+                {% endif %}
+
+            </button>
+
+        {% else %}
+
+            <button type="submit"
+                name="accion"
+                value="guardar"
+                class="abrir-publicacion boton-guardar"
+                aria-label="Guardar publicación"
+                title="Guardar publicación"
+                aria-pressed="false">
+
+                <svg width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/>
+
+                </svg>
+
+                {% if mostrar_texto %}
+                    <span>Guardar</span>
+                {% endif %}
+
+            </button>
+
+        {% endif %}
+
+    </form>
+
+{% endif %}

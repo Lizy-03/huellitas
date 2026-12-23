@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Gestionar publicación{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+
+        {% include "componentes/volver.html" with destino=retorno_listado texto="Mis publicaciones" fijo=True %}
+
+        <h1 class="mt-3">Gestionar publicación</h1>
+
+
+
+        <section class="resumen-gestion">
+
+            <div>
+                <strong>Estado de la publicación:</strong>
+                {% include "publicaciones/estado_publicacion_propia.html" %}
+            </div>
+
+            {% if publicacion.motivo_moderacion %}
+
+                <div class="motivo-gestion">
+
+                    <strong>Motivo de la decisión:</strong>
+
+                    <p>{{ publicacion.motivo_moderacion }}</p>
+
+                </div>
+
+            {% endif %}
+
+            {% if publicacion.fecha_resolucion %}
+
+                <div>
+                    <strong>Fecha de resolución:</strong>
+                    {{ publicacion.fecha_resolucion|date:"d/m/Y H:i" }}
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        {% include "publicaciones/contenido_detalle.html" %}
+
+        {% if accion_resolver or puede_editar or puede_eliminar %}
+
+            <div class="barra-gestion">
+
+                {% if accion_resolver %}
+
+                    <button type="button"
+                        class="boton-perfil boton-resolver"
+                        data-abrir-dialogo="dialogo-resolver"
+                        aria-haspopup="dialog"
+                        aria-controls="dialogo-resolver">
+
+                        <svg width="19"
+                            height="19"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="m8 12 3 3 5-6" />
+
+                        </svg>
+
+                        {% if publicacion.categoria == "perdida" %}
+            Marcar como localizada
+            {% else %}
+            Confirmar reencuentro
+            {% endif %}
+
+                    </button>
+
+                {% endif %}
+
+                {% if puede_editar %}
+
+                    <a class="boton-icono-editar"
+                        href="{% url 'publicaciones:editar' publicacion.id %}{{ sufijo_filtros }}"
+                        aria-label="Editar publicación"
+                        title="Editar publicación">
+
+                        <svg width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="m16 3 5 5L9 20l-6 1 1-6Z" />
+                            <path d="m14 5 5 5" />
+
+                        </svg>
+
+                    </a>
+
+                {% endif %}
+
+                {% if puede_eliminar %}
+
+                    <button type="button"
+                        class="boton-icono-eliminar"
+                        data-abrir-dialogo="dialogo-eliminar"
+                        title="Eliminar publicación"
+                        aria-label="Eliminar publicación"
+                        aria-haspopup="dialog"
+                        aria-controls="dialogo-eliminar">
+
+                        <svg width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="m19 6-1 14H6L5 6" />
+                            <path d="M10 10v6M14 10v6" />
+
+                        </svg>
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+        {% if accion_resolver %}
+
+            <dialog class="dialogo-gestion" id="dialogo-resolver" aria-labelledby="titulo-dialogo-resolver">
+
+                <h2 id="titulo-dialogo-resolver">
+
+                    {% if publicacion.categoria == "perdida" %}
+            ¿Mascota localizada?
+            {% else %}
+            ¿Confirmar reencuentro?
+            {% endif %}
+
+                </h2>
+
+                <p>
+            La publicación seguirá visible en la comunidad,
+            pero mostrará que el caso ha sido resuelto.
+        </p>
+
+                <form method="post" class="acciones-dialogo">
+
+                    {% csrf_token %}
+
+                    <button type="button" class="boton-cancelar-dialogo" data-cerrar-dialogo autofocus>
+                Cancelar
+            </button>
+
+                    <button type="submit" name="accion" value="resolver" class="boton-perfil">
+                Confirmar
+            </button>
+
+                </form>
+
+            </dialog>
+
+        {% endif %}
+
+        {% if puede_eliminar %}
+
+            <dialog class="dialogo-gestion" id="dialogo-eliminar" aria-labelledby="titulo-dialogo-eliminar">
+
+                <h2 id="titulo-dialogo-eliminar">
+            ¿Eliminar publicación?
+        </h2>
+
+                <p>
+            La publicación dejará de estar disponible
+            en la comunidad. Esta acción no se puede deshacer
+            desde tu cuenta.
+        </p>
+
+                <form method="post" class="acciones-dialogo">
+
+                    {% csrf_token %}
+
+                    <button type="button" class="boton-cancelar-dialogo" data-cerrar-dialogo autofocus>
+                Cancelar
+            </button>
+
+                    <button type="submit" name="accion" value="eliminar" class="boton-eliminar-publicacion">
+                Eliminar
+            </button>
+
+                </form>
+
+            </dialog>
+
+        {% endif %}
+
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/gestion.js' %}" defer></script>
+{% endblock %}

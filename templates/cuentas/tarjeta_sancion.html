@@ -1,0 +1,41 @@
+<section id="sancion-{{ sancion.pk }}"
+    class="reportes-panel reporte-bloque mb-3 aviso-cuenta{% if sancion.leida_en %} aviso-leido{% endif %}"
+    data-aviso-id="sancion-{{ sancion.pk }}">
+    <div class="fila-categoria">
+        <h3>{{ sancion.get_nivel_display }}</h3>
+        {% if not sancion.leida_en %}<span class="estado-reporte estado-reporte-pendiente" data-indicador-nuevo>Nueva</span>{% endif %}
+        {% if sancion.pk in vigentes %}<span class="estado-reporte estado-reporte-pendiente">Vigente</span>{% endif %}
+    </div>
+    <dl class="reporte-datos datos-sancion-claros">
+        <dt>Contenido relacionado</dt>
+        <dd>{{ sancion.infraccion.resumen_publico.referencia }}{% if sancion.infraccion.resumen_publico.fecha_mensaje %} · {{ sancion.infraccion.resumen_publico.fecha_mensaje|date:"d/m/Y H:i" }}{% endif %}
+        </dd>
+        {% if sancion.infraccion.resumen_publico.categoria %}
+            <dt>Motivo del reporte</dt>
+            <dd>{{ sancion.infraccion.resumen_publico.categoria }}</dd>
+        {% endif %}
+        <dt>Motivo de la sanción</dt>
+        <dd>{{ sancion.infraccion.motivo|linebreaksbr }}</dd>
+        <dt>Fecha de inicio</dt>
+        <dd>{{ sancion.inicio|date:"d/m/Y H:i" }}</dd>
+        {% if sancion.levantada_en %}
+            <dt>Levantada el</dt>
+            <dd>{{ sancion.levantada_en|date:"d/m/Y H:i" }}. {{ sancion.motivo_levantamiento }}</dd>
+        {% elif sancion.pk in vigentes %}
+            <dt>Vigencia</dt>
+            <dd>
+                {% if sancion.fin %}Hasta {{ sancion.fin|date:"d/m/Y H:i" }}{% else %}Hasta revisión administrativa{% endif %}
+            </dd>
+        {% elif sancion.nivel > 1 %}
+            <dt>Estado</dt>
+            <dd>Finalizada</dd>
+        {% else %}
+            <dt>Estado</dt>
+            <dd>Advertencia sin restricción de actividades</dd>
+        {% endif %}
+        <dt>Para futuras sanciones</dt>
+        <dd>
+            {% if sancion.infraccion.fecha_confirmacion > limite_computo and sancion.infraccion.fecha_confirmacion <= ahora_computo %}Todavía se tiene en cuenta{% else %}Ya no se tiene en cuenta{% endif %}
+        </dd>
+    </dl>
+</section>

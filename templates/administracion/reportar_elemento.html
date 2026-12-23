@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Reportar {{ tipo }}{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/cuentas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reportes.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/ajustes-pruebas.css' %}?v=1">
+{% endblock %}
+
+{% block contenido %}
+    <div class="container py-4">
+        {% include "componentes/volver.html" with destino=retorno texto="Volver" fijo=True %}
+        <h1>Reportar {{ tipo }}</h1>
+
+
+
+        <div class="editor-publicacion mt-4">
+            <section class="panel-publicacion">
+
+                {% if tipo == "mensaje" %}
+                    <h2>Mensaje recibido</h2>
+                    <p class="ayuda-campo">{{ mensaje.remitente.get_full_name }} · {{ mensaje.fecha_envio|date:"d/m/Y H:i" }}</p>
+                    {% if tiene_imagen %}<img class="foto-solicitud-mascota" src="{% url 'mensajeria:imagen' mensaje.pk %}" alt="Imagen del mensaje">{% endif %}<blockquote class="evidencia-mensaje-reporte">{{ mensaje.texto }}</blockquote>
+                    <p class="ayuda-campo">Solo el mensaje seleccionado será revisado, no toda la conversación.</p>
+                {% else %}
+                    <h2>Perfil reportado</h2>
+                    <div class="vista-perfil-reportado">
+                        {% if perfil.foto_perfil %}
+                            <img src="{{ perfil.foto_perfil.url }}" alt="Fotografía de perfil">
+                        {% endif %}
+                        <div>
+                            <strong>{{ perfil.get_full_name }}</strong>
+                            {% if perfil.ubicacion %}
+                                <p>{{ perfil.ubicacion }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if perfil.sobre_mi %}
+                        <p class="mt-3 evidencia-mensaje-reporte">{{ perfil.sobre_mi }}</p>
+                    {% endif %}
+                {% endif %}
+
+            </section>
+
+            <section class="panel-publicacion">
+                <h2>Motivo del reporte</h2>
+
+                <p class="ayuda-campo">
+                Un administrador revisará el reporte. Tu identidad no se mostrará públicamente.
+            </p>
+
+                <form method="post" enctype="multipart/form-data" class="formulario-cuenta">
+                    {% csrf_token %}
+                    {% if tipo == "perfil" %}{{ form.version }}{{ form.version.errors }}{% endif %}
+                    {{ form.non_field_errors }}
+
+                    <div class="grupo-campo">
+                        {{ form.motivo.label_tag }}
+                        {{ form.motivo }}
+                        {{ form.motivo.errors }}
+                    </div>
+                    <div class="grupo-campo">
+                        {{ form.detalle.label_tag }}
+                        {{ form.detalle }}
+                        {{ form.detalle.errors }}
+                    </div>
+                    <p class="ayuda-campo">Adjunta hasta dos imágenes opcionales (JPG, PNG o WEBP, máximo 5 MB cada una). Evita incluir datos personales innecesarios.</p>
+                    {% include "componentes/evidencia_adjunta.html" with campo=form.evidencia1 %}
+                    {% include "componentes/evidencia_adjunta.html" with campo=form.evidencia2 %}
+                    <div class="acciones-editor">
+                        <a href="{{ retorno }}" class="boton-perfil-secundario">Cancelar</a>
+                        <button type="submit" class="boton-perfil">Enviar reporte</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}{{ block.super }}<script src="{% static 'js/ajustes-pruebas.js' %}?v=1" defer></script>
+{% endblock %}

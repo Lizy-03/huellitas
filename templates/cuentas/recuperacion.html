@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Recuperar contraseña{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet"
+        href="{% static 'css/cuentas.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-5">
+        {% url "cuentas:login" as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Iniciar sesión" %}
+
+
+        <section class="tarjeta-autenticacion">
+
+            <div class="panel-ilustracion">
+                <h2>Huellitas</h2>
+                <h3>Camino a casa</h3>
+                <p>Siempre puedes volver a nuestra comunidad.</p>
+            </div>
+
+            <div class="panel-formulario">
+
+                {% if estado == "solicitar" %}
+
+                    <h1>¿Olvidaste tu contraseña?</h1>
+
+                    <p>
+                    Introduce tu correo electrónico para
+                    recuperar el acceso a tu cuenta.
+                </p>
+
+                    <form method="post" class="formulario-cuenta">
+
+                        {% csrf_token %}
+
+                        {{ form.as_p }}
+
+                        <button class="boton-principal" type="submit">
+                        Enviar enlace
+                    </button>
+
+                    </form>
+
+                {% elif estado == "enviado" %}
+
+                    <h1>Revisa tu correo</h1>
+
+                    <p>
+                    Si existe una cuenta activa asociada al
+                    correo indicado, recibirás un enlace
+                    para recuperar tu contraseña.
+                </p>
+
+                    <p>
+                    Revisa también tu carpeta de correo
+                    no deseado.
+                </p>
+
+                    <a class="boton-principal"
+                        href="{% url 'cuentas:recuperar' %}">
+                    Intentar nuevamente
+                </a>
+
+                {% elif estado == "restablecer" %}
+
+                    <h1>Crea una nueva contraseña</h1>
+
+                    <p>
+                    Introduce tu nueva contraseña y confírmala.
+                </p>
+
+                    <form method="post" class="formulario-cuenta">
+
+                        {% csrf_token %}
+
+                        {{ form.as_p }}
+
+                        <button class="boton-principal" type="submit">
+                        Guardar contraseña
+                    </button>
+
+                    </form>
+
+                {% elif estado == "completo" %}
+
+                    <h1>¡Contraseña actualizada!</h1>
+
+                    <p>
+                    Ya puedes iniciar sesión utilizando
+                    tu nueva contraseña.
+                </p>
+
+                    <a class="boton-principal"
+                        href="{% url 'cuentas:login' %}">
+                    Iniciar sesión
+                </a>
+
+                {% else %}
+
+                    <h1>Enlace no disponible</h1>
+
+                    <p>
+                    El enlace ha expirado, ya fue utilizado
+                    o no es válido.
+                </p>
+
+                    <a class="boton-principal"
+                        href="{% url 'cuentas:recuperar' %}">
+                    Solicitar nuevo enlace
+                </a>
+
+                {% endif %}
+
+                {% if estado != "completo" %}
+                    <div class="enlace-alternativo">
+                        <a href="{% url 'cuentas:login' %}">
+                        Volver al inicio de sesión
+                    </a>
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+{% endblock %}

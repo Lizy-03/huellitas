@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}{{ publicacion }}{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/reportes.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+
+        {% if conversacion_origen_id %}
+            {% url 'mensajeria:detalle' conversacion_origen_id as destino %}
+            {% include "componentes/volver.html" with destino=destino texto="Volver a la conversación" %}
+        {% else %}
+            {% url 'principal:inicio' as destino %}
+            {% include "componentes/volver.html" with destino=destino texto="Volver al catálogo" %}
+        {% endif %}
+
+
+
+        {% include "publicaciones/contenido_detalle.html" %}
+
+        <div class="acciones-detalle-publicacion">
+
+            {% if puede_solicitar %}
+
+                <a class="boton-perfil"
+                    href="{% enlace_desde 'publicaciones:solicitar_adopcion' publicacion.id %}">
+                Solicitar adopción
+            </a>
+
+            {% elif solicitud_activa %}
+
+                <a class="boton-perfil-secundario"
+                    href="{% enlace_desde 'publicaciones:detalle_solicitud' solicitud_activa.id %}">
+                Ver mi solicitud
+            </a>
+
+            {% endif %}
+
+            {% if not conversacion_origen_id %}
+                {% include "mensajeria/boton_contactar.html" %}
+            {% endif %}
+
+            {% include "publicaciones/boton_guardar.html" with mostrar_texto=True %}
+
+            {% if puede_reportar %}
+                {% include "publicaciones/boton_reportar.html" %}
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% endblock %}

@@ -1,0 +1,35 @@
+<article class="fila-solicitud-agrupada {% if solicitud.estado == 'pendiente' %}solicitud-pendiente{% elif solicitud.estado == 'rechazada' or solicitud.estado == 'cancelada' or solicitud.estado == 'completada' %}solicitud-atendida{% endif %}">
+
+    <div class="identidad-solicitud">
+        {% if bandeja == "recibidas" %}
+            {% with persona=solicitud.solicitante %}
+                <span class="nombre-solicitud">{{ persona.get_full_name }}</span>
+            {% endwith %}
+        {% else %}
+            <span class="nombre-solicitud">{{ mascota.autor.get_full_name }}</span>
+        {% endif %}
+        <small>{{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</small>
+    </div>
+
+    <span class="estado-moderacion estado-solicitud-{{ solicitud.estado }}">
+        {{ solicitud.get_estado_display }}
+    </span>
+
+    <a class="abrir-publicacion"
+        href="{% url 'publicaciones:detalle_solicitud' solicitud.id %}?bandeja={{ bandeja }}&amp;estado={{ estado }}&amp;pagina={{ pagina.number }}&amp;volver={{ request.get_full_path|urlencode:"" }}"
+        aria-label="Ver solicitud de {{ solicitud.solicitante.get_full_name }} para {{ mascota }}"
+        title="Ver solicitud">
+        <svg width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="m9 18 6-6-6-6"/>
+        </svg>
+    </a>
+
+</article>

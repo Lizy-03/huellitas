@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Configuración{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet"
+        href="{% static 'css/cuentas.css' %}">
+
+    <link rel="stylesheet"
+        href="{% static 'css/perfil.css' %}">
+
+    <link rel="stylesheet"
+        href="{% static 'css/configuracion.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+        {% url "cuentas:mi_perfil" as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Mi perfil" %}
+
+
+        <div class="configuracion-cuenta">
+
+            <h1>Configuración</h1>
+
+            <p>
+            Administra tu cuenta y personaliza tu experiencia.
+        </p>
+
+
+
+            <!-- SEGURIDAD -->
+
+            <section class="seccion-configuracion">
+
+                <h2>Seguridad</h2>
+
+                <div class="fila-configuracion">
+
+                    <div>
+                        <h3>Correo electrónico</h3>
+
+                        <p>{{ user.email }}</p>
+
+                        {% if user.correo_verificado %}
+
+                            <span class="insignia-verificada">
+
+                                <svg width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="m8 12 3 3 5-6"/>
+                                </svg>
+
+                        Correo verificado
+
+                    </span>
+
+
+                        {% else %}
+
+                            <a class="enlace-verificacion"
+                                href="{% url 'cuentas:verificacion_pendiente' %}">
+                            Verificar correo
+                        </a>
+
+                        {% endif %}
+                    </div>
+
+                    <a class="boton-perfil-secundario"
+                        href="{% url 'cuentas:cambiar_correo' %}">
+                    Cambiar correo
+                </a>
+
+                </div>
+
+                <details class="detalle-configuracion"
+                    {% if form_password.errors %}open{% endif %}>
+
+                    <summary>Cambiar contraseña</summary>
+
+                    <p>
+                    Protege tu cuenta utilizando una contraseña segura.
+                </p>
+
+                    <form method="post"
+                        class="formulario-cuenta">
+
+                        {% csrf_token %}
+
+                        {{ form_password.as_p }}
+
+                        <button type="submit"
+                            class="boton-perfil">
+                        Guardar contraseña
+                    </button>
+
+                    </form>
+
+                </details>
+
+            </section>
+
+            <!-- APARIENCIA -->
+
+            <section class="seccion-configuracion">
+
+                <h2>Apariencia</h2>
+
+                <p>Selecciona el tema de tu preferencia.</p>
+
+                <form method="post"
+                    action="{% url 'cuentas:guardar_tema' %}">
+
+                    {% csrf_token %}
+
+                    <div class="opciones-tema">
+
+                        <label class="opcion-tema">
+
+                            <input type="radio"
+                                name="tema"
+                                value="claro"
+                                {% if user.tema == "claro" %}checked{% endif %}>
+
+                            <div class="miniatura-tema miniatura-clara">
+
+                                <div class="miniatura-encabezado"></div>
+                                <div class="miniatura-banner"></div>
+
+                                <div class="miniatura-tarjetas">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+
+                            </div>
+
+                            <span>Modo claro</span>
+
+                        </label>
+
+                        <label class="opcion-tema">
+
+                            <input type="radio"
+                                name="tema"
+                                value="oscuro"
+                                {% if user.tema == "oscuro" %}checked{% endif %}>
+
+                            <div class="miniatura-tema miniatura-oscura">
+
+                                <div class="miniatura-encabezado"></div>
+                                <div class="miniatura-banner"></div>
+
+                                <div class="miniatura-tarjetas">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+
+                            </div>
+
+                            <span>Modo oscuro</span>
+
+                        </label>
+
+                    </div>
+
+                    <button type="submit"
+                        class="boton-perfil">
+                    Guardar preferencia
+                </button>
+
+                </form>
+
+            </section>
+
+            <!-- CUENTA -->
+
+
+            <section class="seccion-configuracion">
+
+                <h2>Cuenta</h2>
+
+                <div class="fila-configuracion">
+
+                    <div>
+                        <h3>Cerrar sesión</h3>
+                        <p>Salir de tu cuenta en este dispositivo.</p>
+                    </div>
+
+                    <form method="post"
+                        action="{% url 'cuentas:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                            class="boton-perfil-secundario">
+                Cerrar sesión
+            </button>
+
+                    </form>
+
+                </div>
+
+                <!-- ELIMINACIÓN DE CUENTA -->
+
+                {% if user.rol != "administrador" and not user.is_superuser %}
+
+                    <div class="detalle-configuracion">
+
+                        <h3 class="texto-peligro">
+                Eliminación de cuenta
+            </h3>
+
+                        {% if user.fecha_solicitud_eliminacion %}
+
+                            <div class="advertencia-eliminacion">
+
+                                <strong>Solicitud pendiente</strong>
+
+                                <p>
+                        Solicitada el
+                        {{ user.fecha_solicitud_eliminacion|date:"d/m/Y H:i" }}.
+                    </p>
+
+                                <form method="post"
+                                    action="{% url 'cuentas:cancelar_eliminacion' %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                        class="boton-perfil-secundario">
+                            Cancelar solicitud
+                        </button>
+
+                                </form>
+
+                            </div>
+
+                        {% else %}
+
+                            <p>Gestiona la eliminación de tu cuenta y tus datos.</p>
+
+                            <a class="boton-peligro-secundario"
+                                href="{% url 'cuentas:solicitar_eliminacion' %}">
+                    Solicitar eliminación de cuenta
+                </a>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <a href="{% url 'cuentas:mi_perfil' %}"
+                class="boton-perfil-secundario">
+            Volver a mi perfil
+        </a>
+
+        </div>
+
+        <section class="panel-publicacion mt-3">
+            <h2>Documentos de la comunidad</h2>
+            <p>Consulta los documentos vigentes y registra tu aceptación de la versión actual.</p><a class="boton-perfil-secundario" href="{% url 'cuentas:documentos' %}">Términos y privacidad</a></section>
+    </div>
+
+{% endblock %}

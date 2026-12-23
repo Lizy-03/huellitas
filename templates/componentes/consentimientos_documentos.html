@@ -1,0 +1,192 @@
+{% load static %}
+
+<div class="consentimientos"
+    data-documentos-consentimiento
+    data-url-confirmar="{% url 'cuentas:confirmar_lectura_documento' %}">
+
+    <div class="consentimiento-fila">
+
+        <input type="checkbox"
+            name="terminos"
+            id="id_terminos"
+            aria-label="Acepto los términos y condiciones"
+            required
+            {% if "terminos" in documentos_confirmados and form.terminos.value or "terminos" in documentos_confirmados and not form %}
+            checked
+            {% endif %}
+            {% if "terminos" not in documentos_confirmados %}
+            disabled
+            {% endif %}>
+
+        <span class="texto-consentimiento">
+
+            <label for="id_terminos">Acepto los</label>
+
+            <button type="button"
+                class="enlace-documento"
+                data-abrir-documento="terminos">términos y condiciones</button>.
+
+        </span>
+
+    </div>
+
+    {{ form.terminos.errors }}
+
+    <div class="consentimiento-fila">
+
+        <input type="checkbox"
+            name="privacidad"
+            id="id_privacidad"
+            aria-label="He leído la política de privacidad"
+            required
+            {% if "privacidad" in documentos_confirmados and form.privacidad.value or "privacidad" in documentos_confirmados and not form %}
+            checked
+            {% endif %}
+            {% if "privacidad" not in documentos_confirmados %}
+            disabled
+            {% endif %}>
+
+        <span class="texto-consentimiento">
+
+            <label for="id_privacidad">He leído la</label>
+
+            <button type="button"
+                class="enlace-documento"
+                data-abrir-documento="privacidad">política de privacidad</button>.
+
+        </span>
+
+    </div>
+
+    {{ form.privacidad.errors }}
+
+    <p class="ayuda-campo">
+        Abre ambos documentos y confirma tu lectura para continuar.
+    </p>
+
+    <p class="error-documentos" role="alert" hidden></p>
+
+    <noscript>
+        <p>
+            Activa JavaScript para consultar y confirmar los
+            documentos sin abandonar el formulario.
+        </p>
+    </noscript>
+
+    <dialog class="dialogo-documento"
+        id="dialogo-terminos"
+        aria-labelledby="titulo-dialogo-terminos">
+
+        <div class="dialogo-documento-cabecera">
+
+            <h2 id="titulo-dialogo-terminos">
+                Términos y condiciones
+            </h2>
+
+            <button type="button"
+                class="boton-cerrar-documento"
+                data-cerrar-documento
+                aria-label="Cerrar documento">
+
+                <svg width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true">
+
+                    <path d="m6 6 12 12M6 18 18 6"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <div class="dialogo-documento-texto" tabindex="0">
+
+            {% include "componentes/texto_terminos.html" with en_dialogo=True %}
+
+        </div>
+
+        <div class="dialogo-documento-acciones">
+
+            <p class="error-documentos" role="alert" hidden></p>
+
+            <button type="button"
+                class="boton-perfil-secundario"
+                data-cerrar-documento>
+                Volver
+            </button>
+
+            <button type="button"
+                class="boton-principal"
+                data-confirmar-documento="terminos">
+                He leído y acepto
+            </button>
+
+        </div>
+
+    </dialog>
+
+    <dialog class="dialogo-documento"
+        id="dialogo-privacidad"
+        aria-labelledby="titulo-dialogo-privacidad">
+
+        <div class="dialogo-documento-cabecera">
+
+            <h2 id="titulo-dialogo-privacidad">
+                Política de privacidad
+            </h2>
+
+            <button type="button"
+                class="boton-cerrar-documento"
+                data-cerrar-documento
+                aria-label="Cerrar documento">
+
+                <svg width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true">
+
+                    <path d="m6 6 12 12M6 18 18 6"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <div class="dialogo-documento-texto" tabindex="0">
+
+            {% include "componentes/texto_privacidad.html" with en_dialogo=True %}
+
+        </div>
+
+        <div class="dialogo-documento-acciones">
+
+            <p class="error-documentos" role="alert" hidden></p>
+
+            <button type="button"
+                class="boton-perfil-secundario"
+                data-cerrar-documento>
+                Volver
+            </button>
+
+            <button type="button"
+                class="boton-principal"
+                data-confirmar-documento="privacidad">
+                Confirmar lectura
+            </button>
+
+        </div>
+
+    </dialog>
+
+</div>

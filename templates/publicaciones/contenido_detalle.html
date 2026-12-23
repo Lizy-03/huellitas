@@ -1,0 +1,140 @@
+{% load navegacion_huellitas %}
+<div class="detalle-publicacion">
+
+    <section class="panel-publicacion">
+
+        <div class="galeria-detalle">
+
+            {% for foto in publicacion.fotografias.all %}
+
+                <a href="{% url 'publicaciones:foto' foto.id %}"
+                    data-ampliar-imagen>
+
+                    <img src="{% url 'publicaciones:foto' foto.id %}"
+                        alt="Fotografía {{ foto.orden }} de la mascota">
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="ayuda-campo">
+            Selecciona una fotografía para ampliarla.
+        </p>
+
+    </section>
+
+    <section class="panel-publicacion">
+
+        {% include "publicaciones/etiqueta_catalogo.html" %}
+
+        <h1 class="mt-3">{{ publicacion }}</h1>
+
+        <dl class="datos-mascota">
+
+            <dt>Especie</dt>
+            <dd>{{ publicacion.get_especie_display }}</dd>
+
+            <dt>Sexo</dt>
+            <dd>{{ publicacion.get_sexo_display }}</dd>
+
+            <dt>Edad aproximada</dt>
+            <dd>
+                {{ publicacion.edad_legible }}
+            </dd>
+
+            <dt>Tamaño</dt>
+            <dd>{{ publicacion.get_tamano_display }}</dd>
+
+            <dt>Ubicación</dt>
+            <dd>{{ publicacion.ubicacion }}, Puerto Maldonado</dd>
+
+            {% if publicacion.fecha_evento %}
+
+                <dt>
+                    {% if publicacion.categoria == "perdida" %}
+                        Fecha de pérdida
+                    {% else %}
+                        Fecha de hallazgo
+                    {% endif %}
+                </dt>
+
+                <dd>{{ publicacion.fecha_evento|date:"d/m/Y" }}</dd>
+
+            {% endif %}
+
+        </dl>
+
+        {% if publicacion.descripcion %}
+
+            <h2>Descripción</h2>
+
+            <p>{{ publicacion.descripcion|linebreaksbr }}</p>
+
+        {% endif %}
+
+        {% if publicacion.caracteristicas %}
+
+            <h2>Características distintivas</h2>
+
+            <p>{{ publicacion.caracteristicas|linebreaksbr }}</p>
+
+        {% endif %}
+
+        {% if publicacion.categoria == "adopcion" %}
+
+            <h2>Información de salud</h2>
+
+            <dl class="datos-mascota">
+
+                <dt>Vacunación</dt>
+                <dd>{{ publicacion.get_vacunada_display }}</dd>
+
+                <dt>Esterilización</dt>
+                <dd>{{ publicacion.get_esterilizada_display }}</dd>
+
+                <dt>Desparasitación</dt>
+                <dd>{{ publicacion.get_desparasitada_display }}</dd>
+
+            </dl>
+
+        {% endif %}
+
+        <div class="autor-publicacion">
+
+            <strong>Publicado por</strong>
+
+            {% if publicacion.autor.is_active and publicacion.autor.correo_verificado %}
+
+                <a href="{% enlace_desde 'cuentas:perfil_publico' publicacion.autor_id %}">
+                    {{ publicacion.autor.get_full_name }}
+                </a>
+
+            {% else %}
+
+                <span>{{ publicacion.autor.get_full_name }}</span>
+
+            {% endif %}
+
+            {% if publicacion.fecha_aprobacion %}
+
+                <small>
+                    Publicada el
+                    {{ publicacion.fecha_aprobacion|date:"d/m/Y H:i" }}
+                </small>
+
+            {% else %}
+
+                <small>
+                    Enviada a revisión el
+                    {{ publicacion.fecha_creacion|date:"d/m/Y H:i" }}
+                </small>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>

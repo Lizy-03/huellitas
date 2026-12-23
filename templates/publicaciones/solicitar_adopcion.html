@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Solicitar adopción{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/cuentas.css' %}">
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+        {% url "publicaciones:detalle" publicacion.pk as retorno_atras %}{% include "componentes/volver.html" with destino=retorno_atras texto="Volver a la publicación" %}
+
+        <h1>Solicitar adopción</h1>
+
+        <div class="editor-publicacion mt-4">
+
+            <section class="panel-publicacion">
+
+                {% with foto=publicacion.fotografias.first %}
+
+                    {% if foto %}
+
+                        <img class="foto-solicitud-mascota"
+                            src="{% url 'publicaciones:foto' foto.id %}"
+                            alt="{{ publicacion }}">
+
+                    {% endif %}
+
+                {% endwith %}
+
+                <h2 class="mt-3">{{ publicacion }}</h2>
+
+                <p>{{ publicacion.get_especie_display }}</p>
+
+                <p>{{ publicacion.edad_legible }}</p>
+
+                <p>{{ publicacion.ubicacion }}</p>
+
+            </section>
+
+            <section class="panel-publicacion">
+
+                <h2>Tu solicitud</h2>
+
+                <form method="post"
+                    class="formulario-cuenta">
+
+                    {% csrf_token %}
+
+                    {{ form.non_field_errors }}
+
+                    <div class="grupo-campo">
+
+                        {{ form.motivo.label_tag }}
+                        {{ form.motivo }}
+                        {{ form.motivo.errors }}
+
+                    </div>
+
+                    <div class="grupo-campo">
+
+                        {{ form.tiene_mascotas.label_tag }}
+                        {{ form.tiene_mascotas }}
+                        {{ form.tiene_mascotas.errors }}
+
+                    </div>
+
+                    <div class="grupo-campo">
+
+                        <label class="compromiso-adopcion">
+
+                            {{ form.compromiso }}
+
+                            <span>{{ form.compromiso.label }}</span>
+
+                        </label>
+
+                        {{ form.compromiso.errors }}
+
+                    </div>
+
+                    <div class="acciones-editor">
+
+                        <a class="boton-perfil-secundario"
+                            href="{{ retorno_publicacion }}">
+                        Cancelar
+                    </a>
+
+                        <button class="boton-perfil"
+                            type="submit">
+                        Enviar solicitud
+                    </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </div>
+
+{% endblock %}

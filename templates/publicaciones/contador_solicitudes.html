@@ -1,0 +1,10 @@
+<span
+    class="contador-menu-solicitudes"
+    data-contador-solicitudes
+    data-cantidad="{{ solicitudes_pendientes|default:0 }}"
+    data-etiqueta="{{ etiqueta|default:'Solicitudes' }}"
+    data-url="{% url 'publicaciones:pendientes_recibidas' %}"
+    aria-label="{{ solicitudes_pendientes|default:0 }} solicitudes pendientes"
+    {% if not solicitudes_pendientes %}hidden{% endif %}>
+    {% if solicitudes_pendientes > 99 %}99+{% else %}{{ solicitudes_pendientes|default:0 }}{% endif %}
+</span>

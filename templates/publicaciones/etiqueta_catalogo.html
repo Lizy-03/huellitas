@@ -1,0 +1,32 @@
+{% if publicacion.estado_moderacion == "aprobada" and publicacion.estado_caso == "localizada" %}
+
+    <span class="etiqueta-categoria etiqueta-resuelta">
+    Localizada
+</span>
+
+{% elif publicacion.estado_moderacion == "aprobada" and publicacion.estado_caso == "reunida" %}
+
+    <span class="etiqueta-categoria etiqueta-resuelta">
+    Reunida con su familia
+</span>
+
+{% elif publicacion.estado_moderacion == "aprobada" and publicacion.estado_caso == "adoptada" %}
+
+    <span class="etiqueta-categoria etiqueta-resuelta">
+    Adoptada
+</span>
+
+{% elif publicacion.estado_moderacion == "aprobada" and publicacion.estado_caso == "en_proceso" %}
+
+    <span class="etiqueta-categoria etiqueta-en-proceso">
+    Adopción en proceso
+</span>
+
+{% else %}
+
+    <span class="etiqueta-categoria
+                etiqueta-{{ publicacion.categoria }}">
+        {{ publicacion.get_categoria_display }}
+    </span>
+
+{% endif %}

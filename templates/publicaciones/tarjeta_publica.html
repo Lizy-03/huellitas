@@ -1,0 +1,134 @@
+{% load navegacion_huellitas %}
+<article class="tarjeta-publicacion tarjeta-publica">
+
+    {% with foto=publicacion.fotografias.first %}
+
+        {% if foto %}
+
+            <a href="{% enlace_desde 'publicaciones:detalle' publicacion.id %}">
+
+                <img class="foto-tarjeta"
+                    src="{% url 'publicaciones:foto' foto.id %}"
+                    alt="{{ publicacion }}"
+                    loading="lazy">
+
+            </a>
+
+        {% endif %}
+
+    {% endwith %}
+
+    <div class="contenido-tarjeta">
+
+        <div class="fila-categoria">
+
+            {% include "publicaciones/etiqueta_catalogo.html" %}
+
+            <small>
+                Hace {{ publicacion.fecha_aprobacion|timesince }}
+            </small>
+
+        </div>
+
+        <h2>{{ publicacion }}</h2>
+
+        <p>
+            {{ publicacion.get_especie_display }}
+            · {{ publicacion.get_sexo_display }}
+        </p>
+
+        <p>{{ publicacion.edad_legible }}</p>
+
+        <p class="ubicacion-tarjeta">
+            <svg width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+
+            </svg>
+
+            {{ publicacion.ubicacion }}
+        </p>
+
+        {% if publicacion.fecha_evento %}
+
+            <p class="fecha-evento-tarjeta">
+
+                {% if publicacion.categoria == "perdida" %}
+                    Fecha de pérdida:
+                {% else %}
+                    Fecha de hallazgo:
+                {% endif %}
+
+                {{ publicacion.fecha_evento|date:"d/m/Y" }}
+
+            </p>
+
+        {% endif %}
+
+
+        <div class="pie-tarjeta-publicacion">
+
+            <a class="autor-tarjeta"
+                href="{% enlace_desde 'cuentas:perfil_publico' publicacion.autor_id %}">
+
+                {% if publicacion.autor.foto_perfil %}
+
+                    <img src="{{ publicacion.autor.foto_perfil.url }}"
+                        alt="">
+
+                {% else %}
+
+                    <span>
+                        {{ publicacion.autor.first_name|first|upper }}
+                    </span>
+
+                {% endif %}
+
+                <strong>
+                    {{ publicacion.autor.get_full_name }}
+                </strong>
+
+            </a>
+
+            <div class="acciones-tarjeta-publica">
+
+                {% include "publicaciones/boton_guardar.html" %}
+                {% include "mensajeria/boton_contactar.html" with solo_icono=True %}
+
+                <a class="abrir-publicacion"
+                    href="{% enlace_desde 'publicaciones:detalle' publicacion.id %}"
+                    aria-label="Ver publicación completa"
+                    title="Ver publicación completa">
+
+                    <svg width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="m9 18 6-6-6-6"/>
+
+                    </svg>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</article>

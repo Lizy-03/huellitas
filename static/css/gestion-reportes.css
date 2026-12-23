@@ -1,0 +1,356 @@
+.gestion-reportes {
+    overflow-wrap: anywhere;
+}
+
+.reportes-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 20px;
+}
+
+.reportes-cabecera h1 {
+    margin: 0;
+}
+
+.reportes-panel {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.reportes-filtros {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 18px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+}
+
+.reportes-filtros > div {
+    flex: 1 1 180px;
+}
+
+.reportes-filtros label, .reporte-revision label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.reportes-filtros select, .reporte-revision select, .reporte-revision textarea {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--tarjeta);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+}
+
+.reportes-filtros button, .reportes-filtros > a {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.reportes-total {
+    margin: 18px 0 10px;
+}
+
+.tabla-reportes {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabla-reportes th, .tabla-reportes td {
+    padding: 14px 12px;
+    vertical-align: middle;
+}
+
+.tabla-reportes th {
+    background: var(--complementario);
+    font-size: .9rem;
+}
+
+.tabla-reportes td {
+    border-top: 1px solid var(--borde);
+}
+
+.tabla-reportes td:first-child {
+    width: 26%;
+}
+
+.reporte-secundario {
+    display: block;
+    font-size: .88rem;
+    margin-top: 4px;
+}
+
+.estado-reporte {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.estado-reporte-pendiente {
+    background: #f9e6b9;
+    color: #704a12;
+}
+
+.estado-reporte-atendido {
+    background: #deeddf;
+    color: #245c3c;
+}
+
+.estado-reporte-desestimado {
+    background: #e5e5e8;
+    color: #484851;
+}
+
+[data-bs-theme="dark"] .estado-reporte-pendiente {
+    background: #604820;
+    color: #ffe0a0;
+}
+
+[data-bs-theme="dark"] .estado-reporte-atendido {
+    background: #254c36;
+    color: #c6f2d1;
+}
+
+[data-bs-theme="dark"] .estado-reporte-desestimado {
+    background: #43434a;
+    color: #e4e4ea;
+}
+
+.reporte-ver, .reporte-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--acento);
+}
+
+.reporte-ver svg, .reporte-volver svg {
+    flex-shrink: 0;
+}
+
+.reporte-volver {
+    margin-bottom: 18px;
+}
+
+.reportes-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.reportes-paginacion a {
+    color: var(--acento);
+    font-weight: 600;
+}
+
+.reportes-vacio {
+    padding: 34px 20px;
+    text-align: center;
+}
+
+.reportes-vacio p {
+    margin: 0;
+}
+
+.reportes-detalle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 18px;
+}
+
+.reporte-bloque {
+    padding: 20px;
+    min-width: 0;
+}
+
+.reporte-bloque h2 {
+    font-size: 1.35rem;
+    margin: 0 0 16px;
+}
+
+.reporte-datos {
+    margin: 0;
+}
+
+.reporte-datos dt {
+    font-weight: 600;
+}
+
+.reporte-datos dd {
+    margin: 3px 0 14px;
+}
+
+.reporte-datos dd:last-child {
+    margin-bottom: 0;
+}
+
+.reporte-revision {
+    display: grid;
+    gap: 16px;
+}
+
+.reporte-revision button {
+    justify-self: start;
+    width: auto;
+}
+
+.reporte-nota {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: .92rem;
+}
+
+.reporte-evidencia {
+    margin-top: 18px;
+}
+
+.reporte-evidencia .detalle-publicacion .panel-publicacion {
+    min-width: 0;
+    padding: 12px;
+}
+
+.reporte-evidencia .galeria-detalle img {
+    max-width: 100%;
+}
+
+.reporte-mensaje {
+    padding: 16px;
+    margin-top: 14px;
+    background: var(--fondo);
+    border-radius: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.reporte-perfil-evidencia {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.reporte-perfil-evidencia img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.reporte-perfil-evidencia dl {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    .reportes-detalle-grid {
+        grid-template-columns: 1fr;
+    }
+    .reportes-filtros > div {
+        flex-basis: 100%;
+    }
+    .tabla-reportes, .tabla-reportes tbody {
+        display: block;
+    }
+    .tabla-reportes thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+    }
+    .tabla-reportes tr {
+        display: block;
+        padding: 12px;
+        border-top: 1px solid var(--borde);
+    }
+    .tabla-reportes tr:first-child {
+        border-top: 0;
+    }
+    .tabla-reportes td, .tabla-reportes td:first-child {
+        display: grid;
+        grid-template-columns: minmax(90px, 34%) minmax(0, 1fr);
+        gap: 8px;
+        padding: 6px;
+        width: auto;
+        border: 0;
+        align-items: center;
+    }
+    .tabla-reportes td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: .83rem;
+    }
+    .tabla-reportes td:first-child .reporte-secundario {
+        grid-column: 2;
+        margin: 0;
+    }
+    .tabla-reportes td .estado-reporte {
+        justify-self: start;
+    }
+    .reporte-bloque {
+        padding: 15px;
+    }
+}
+
+@media (min-width: 992px) {
+    .reportes-detalle-grid {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        grid-template-areas: "info decision" "evidencia decision";
+    }
+    .reporte-info {
+        grid-area: info;
+    }
+    .reporte-evidencia {
+        grid-area: evidencia;
+        margin-top: 0;
+    }
+    .reporte-decision {
+        grid-area: decision;
+    }
+    .reporte-evidencia .detalle-publicacion {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 991px) {
+    .reportes-detalle-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .reporte-evidencia {
+        margin-top: 0;
+    }
+}
+
+.evidencia-galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+    gap: 12px;
+    margin: 12px 0 20px;
+}
+
+.evidencia-galeria img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--fondo);
+}

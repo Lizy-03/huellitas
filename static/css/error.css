@@ -1,0 +1,82 @@
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    margin: 0;
+    background: #fff1e6;
+    color: #49382f;
+    font: system-ui,sans-serif;
+    font-family: system-ui,sans-serif;
+}
+
+main {
+    min-height: 100vh;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 24px;
+    padding: 22px;
+    box-sizing: border-box;
+}
+
+.marca-error {
+    font-weight: 750;
+    font-size: 1.5rem;
+    text-align: center;
+    color: #a44e31;
+    text-decoration: none;
+}
+
+.marca-error small {
+    display: block;
+    font-size: .8rem;
+    font-weight: 400;
+}
+
+section {
+    width: min(440px,100%);
+    box-sizing: border-box;
+    padding: 30px 18px;
+    border: 1px solid #ead7ca;
+    background: #fff;
+    border-radius: 24px;
+    text-align: center;
+}
+
+section svg,.codigo {
+    color: #a44e31;
+}
+
+.codigo {
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.boton-error {
+    display: inline-flex;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #a44e31;
+    color: white;
+    text-decoration: none;
+    margin-top: 14px;
+}
+
+@media(prefers-color-scheme:dark) {
+    body {
+        background: #211b18;
+        color: #fff1e6;
+    }
+    section {
+        background: #352923;
+        border-color: #59463c;
+    }
+    .marca-error,section svg,.codigo {
+        color: #f1a27e;
+    }
+    .boton-error {
+        background: #f1a27e;
+        color: #211b18;
+    }
+}

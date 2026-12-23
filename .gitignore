@@ -1,0 +1,38 @@
+# Entorno virtual
+.venv/
+
+# Credenciales
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Base de datos SQLite
+db.sqlite3
+
+# Fotografías locales
+media/
+
+# Archivos estáticos recopilados
+staticfiles/
+
+# Configuración local del editor
+.vscode/
+
+# Archivos de registro
+*.log
+
+# Copias de seguridad
+*.bak
+*.backup
+*.dump
+
+# Archivos de entorno adicionales
+.env.*
+
+# Claves y certificados privados
+*.pem
+*.key
+*.pfx
+*.p12

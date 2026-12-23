@@ -1,0 +1,118 @@
+{% load static %}
+
+{% if solicitud.estado == "pendiente" or solicitud.estado == "aprobada" %}
+
+    <section class="panel-acciones-solicitud">
+
+        <div class="acciones-solicitud-botones">
+
+            {% if solicitud.estado == "pendiente" %}
+
+                {% if es_propietario %}
+
+                    <button type="button"
+                        class="boton-perfil-secundario"
+                        data-accion-solicitud="rechazar">
+                    Rechazar solicitud
+                </button>
+
+                    {% if publicacion_visible and solicitud.publicacion.estado_caso == "disponible" %}
+
+                        <button type="button"
+                            class="boton-perfil"
+                            data-accion-solicitud="aprobar">
+                        Aprobar solicitud
+                    </button>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <button type="button"
+                        class="boton-perfil-secundario"
+                        data-accion-solicitud="cancelar">
+                    Cancelar solicitud
+                </button>
+
+                {% endif %}
+
+            {% elif solicitud.estado == "aprobada" %}
+
+                <button type="button"
+                    class="boton-perfil-secundario"
+                    data-accion-solicitud="cancelar">
+                Cancelar adopción
+            </button>
+
+                {% if es_propietario and publicacion_visible and solicitud.publicacion.estado_caso == "en_proceso" %}
+
+                    <button type="button"
+                        class="boton-perfil"
+                        data-accion-solicitud="completar">
+                    Confirmar adopción
+                </button>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <dialog id="dialogo-solicitud"
+        class="dialogo-solicitud"
+        aria-labelledby="titulo-dialogo-solicitud">
+
+        <form method="post"
+            action="{% url 'publicaciones:gestionar_solicitud' solicitud.id %}?{{ filtros_solicitud }}"
+            id="form-gestion-solicitud">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                name="accion"
+                id="accion-solicitud">
+
+            <h2 id="titulo-dialogo-solicitud"></h2>
+
+            <p id="descripcion-dialogo-solicitud"></p>
+
+            <div id="grupo-motivo-solicitud" hidden>
+
+                <label for="motivo-solicitud">
+                Motivo del rechazo
+            </label>
+
+                <textarea name="motivo"
+                      id="motivo-solicitud"
+                      rows="4"
+                      maxlength="500"
+                      placeholder="Explica brevemente tu decisión."
+                      disabled></textarea>
+
+            </div>
+
+            <div class="acciones-dialogo-solicitud">
+
+                <button type="button"
+                    class="boton-perfil-secundario"
+                    id="cerrar-dialogo-solicitud">
+                Volver
+            </button>
+
+                <button type="submit"
+                    class="boton-perfil"
+                    id="confirmar-accion-solicitud">
+                Confirmar
+            </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <script src="{% static 'js/solicitudes.js' %}" defer></script>
+
+{% endif %}

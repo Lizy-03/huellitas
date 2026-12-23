@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+Pillow
+psycopg[binary]>=3.2
+python-dotenv
+gunicorn
+whitenoise

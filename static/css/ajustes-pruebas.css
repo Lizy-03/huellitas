@@ -1,0 +1,196 @@
+/* Complemento de los estilos de la parte 2. */
+.consentimiento-fila {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    margin: 0 0 .75rem;
+    flex-wrap: wrap;
+}
+
+.consentimiento-fila input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin-top: .22rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--acento);
+}
+
+.consentimiento-fila label {
+    flex: 1 1 160px;
+    margin: 0;
+}
+
+.enlace-documento {
+    font: inherit;
+    font-size: .86rem;
+    color: var(--acento);
+    text-decoration: underline;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.error-documentos {
+    color: #a63c36;
+    font-size: .9rem;
+    margin: .35rem 0;
+}
+
+[data-bs-theme="dark"] .error-documentos {
+    color: #ffb0ab;
+}
+
+.dialogo-documento {
+    color: var(--texto);
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 0;
+    width: min(760px, calc(100% - 2rem));
+    max-height: min(85vh, 820px);
+    max-height: min(85dvh, 820px);
+    overflow: hidden;
+}
+
+.dialogo-documento[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.dialogo-documento::backdrop {
+    background: rgba(0,0,0,.56);
+}
+
+.dialogo-documento-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .7rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.dialogo-documento-cabecera h2 {
+    font-size: clamp(1.22rem,3vw,1.55rem);
+    margin: 0;
+}
+
+.boton-cerrar-documento {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--texto);
+}
+
+.boton-cerrar-documento:hover {
+    background: var(--fondo);
+}
+
+.dialogo-documento-texto {
+    padding: 1.25rem;
+    overflow-y: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+
+.dialogo-documento-texto h2 {
+    font-size: 1.15rem;
+    margin-top: 1.2rem;
+}
+
+.dialogo-documento-texto p {
+    line-height: 1.65;
+}
+
+.dialogo-documento-acciones {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    justify-content: flex-end;
+    gap: .65rem;
+    flex-wrap: wrap;
+}
+
+.dialogo-documento-acciones .boton-principal {
+    width: auto;
+}
+
+.dialogo-documento-acciones .error-documentos {
+    flex-basis: 100%;
+}
+
+.aviso-cuenta {
+    border-inline-start: 4px solid var(--acento);
+}
+
+.aviso-cuenta.aviso-leido {
+    border-inline-start-color: var(--borde);
+}
+
+.miniatura-evidencia {
+    display: block;
+    width: min(100%,200px);
+    height: auto;
+    max-height: 145px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-top: .65rem;
+    background: var(--fondo);
+}
+
+.quitar-evidencia {
+    margin-top: .6rem;
+    width: fit-content;
+    font-size: .88rem;
+}
+
+[data-evidencia-adjunta] [hidden],.error-documentos[hidden],form[data-lectura-automatica][hidden] {
+    display: none!important;
+}
+
+button[data-reenvio-segundos]:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+@media(max-width:480px) {
+    .dialogo-documento {
+        width: calc(100% - 1rem);
+        max-height: 90vh;
+        max-height: 90dvh;
+        border-radius: 12px;
+    }
+    .dialogo-documento-cabecera,.dialogo-documento-texto,.dialogo-documento-acciones {
+        padding: .85rem;
+    }
+    .dialogo-documento-acciones button {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+
+.texto-consentimiento {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.5;
+}
+
+.texto-consentimiento label {
+    display: inline;
+    margin: 0;
+    font-weight: inherit;
+}
+
+.texto-consentimiento .enlace-documento {
+    display: inline;
+    font: inherit;
+    padding: 0;
+    color: var(--acento);
+    text-decoration: underline;
+}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% load static navegacion_huellitas %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/perfil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/publicaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pulido-final.css' %}?v=1">
+{% endblock %}
+
+{% block contenido %}
+
+    <div class="container py-4">
+
+        <section class="banner-principal banner-huellitas">
+            <div class="banner-huellitas-texto">
+                <h1>Camino a casa</h1>
+                <p>Cada huellita merece un hogar.</p>
+            </div>
+            <svg class="banner-huellitas-marca" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+                <circle cx="80" cy="80" r="72" fill="currentColor" opacity=".09"/>
+                <g transform="translate(19 19) scale(1.5)" fill="currentColor">
+                    <ellipse cx="40" cy="53" rx="20" ry="16"/>
+                    <ellipse cx="16" cy="34" rx="8" ry="11" transform="rotate(-20 16 34)"/>
+                    <ellipse cx="31" cy="18" rx="8" ry="11" transform="rotate(-10 31 18)"/>
+                    <ellipse cx="49" cy="18" rx="8" ry="11" transform="rotate(10 49 18)"/>
+                    <ellipse cx="64" cy="34" rx="8" ry="11" transform="rotate(20 64 34)"/>
+                </g>
+            </svg>
+        </section>
+
+        <section class="comunidad py-4">
+
+            <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3 mb-4">
+
+                <h2>Nuestra comunidad</h2>
+
+                {% if user.is_authenticated and user.correo_verificado and user.rol == "usuario" %}
+
+                    <a class="boton-perfil"
+                        href="{% enlace_desde 'publicaciones:crear' %}">
+                    + Crear publicación
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            <form method="get" class="filtros-catalogo">
+
+                <div class="grupo-campo">
+
+                    <label for="busqueda">Buscar</label>
+
+                    <input type="search"
+                        id="busqueda"
+                        name="q"
+                        value="{{ busqueda }}"
+                        placeholder="Nombre o ubicación"
+                        maxlength="100">
+
+                </div>
+
+                <div class="grupo-campo">
+
+                    <label for="filtro-categoria">Categoría</label>
+
+                    <select name="categoria" id="filtro-categoria">
+
+                        <option value="">Todas</option>
+
+                        {% for valor, etiqueta in categorias %}
+
+                            <option value="{{ valor }}"
+                                {% if categoria == valor %}selected{% endif %}>
+                                {{ etiqueta }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="grupo-campo">
+
+                    <label for="filtro-especie">Especie</label>
+
+                    <select name="especie" id="filtro-especie">
+
+                        <option value="">Todas las especies</option>
+
+                        {% for valor, etiqueta in especies %}
+
+                            <option value="{{ valor }}"
+                                {% if especie == valor %}selected{% endif %}>
+                                {{ etiqueta }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="filtro-caso">Estado del caso</label>
+                    <select id="filtro-caso" name="estado">
+                        <option value="">Todos</option>
+                        <option value="en_curso" {% if estado == "en_curso" %}selected{% endif %}>En curso</option>
+                        <option value="resueltos" {% if estado == "resueltos" %}selected{% endif %}>Resueltos</option>
+                    </select>
+                </div>
+                <div class="grupo-campo">
+
+                    <label for="filtro-orden">Ordenar por</label>
+
+                    <select name="orden" id="filtro-orden">
+
+                        <option value="recientes"
+                            {% if orden == "recientes" %}selected{% endif %}>
+                        Más recientes
+                    </option>
+
+                        <option value="antiguas"
+                            {% if orden == "antiguas" %}selected{% endif %}>
+                        Más antiguas
+                    </option>
+
+                    </select>
+
+                </div>
+
+                <button type="submit"
+                    class="boton-perfil">
+                Buscar
+            </button>
+
+                <a href="{% url 'principal:inicio' %}"
+                    class="boton-perfil-secundario">
+                Limpiar filtros
+            </a>
+
+            </form>
+
+            <div class="cuadricula-publicaciones">
+
+                {% for publicacion in publicaciones %}
+
+                    {% include "publicaciones/tarjeta_publica.html" %}
+
+                {% empty %}
+
+                    <div class="estado-vacio">
+                        {% include "componentes/vacio_icono.html" %}
+
+                        {% if busqueda or categoria or especie or estado %}
+
+                            <h3>No encontramos publicaciones</h3>
+
+                            <p>Intenta cambiar los filtros de búsqueda.</p>
+
+                        {% else %}
+
+                            <h3>Todavía no hay publicaciones</h3>
+
+                            <p>
+                            Aquí aparecerán las mascotas en adopción,
+                            perdidas y encontradas.
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if pagina.has_other_pages %}
+
+                <nav class="paginacion-catalogo"
+                    aria-label="Paginación">
+
+                    {% if pagina.has_previous %}
+
+                        <a class="boton-perfil-secundario"
+                            href="?q={{ busqueda|urlencode }}&amp;categoria={{ categoria|urlencode }}&amp;especie={{ especie|urlencode }}&amp;orden={{ orden }}&amp;estado={{ estado }}&amp;pagina={{ pagina.previous_page_number }}">
+                        Anterior
+                    </a>
+
+                    {% endif %}
+
+                    <span>
+                    Página {{ pagina.number }}
+                    de {{ pagina.paginator.num_pages }}
+                    </span>
+
+                    {% if pagina.has_next %}
+
+                        <a class="boton-perfil-secundario"
+                            href="?q={{ busqueda|urlencode }}&amp;categoria={{ categoria|urlencode }}&amp;especie={{ especie|urlencode }}&amp;orden={{ orden }}&amp;estado={{ estado }}&amp;pagina={{ pagina.next_page_number }}">
+                        Siguiente
+                    </a>
+
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+{% endblock %}
