@@ -139,25 +139,21 @@
                 {% if reporte.estado == "pendiente" %}
                     <form method="post"
                         class="reporte-revision"
-                        data-confirmacion="¿Registrar esta decisión? Si confirmas una infracción nueva, se aplicará la sanción correspondiente.">
+                        data-confirmacion="¿Registrar esta decisión? Si confirmas una infracción nueva, se aplicará la sanción correspondiente y se comunicará el motivo al usuario.{% if tipo == 'publicacion' %} Solicitar corrección o retirar cancela las solicitudes pendientes. Retirar también cancela la adopción en proceso.{% endif %}">
                         {% csrf_token %}
                         {{ form.non_field_errors }}
                         <div>
                             {{ form.accion.label_tag }}
                             {{ form.accion }}
                             {{ form.accion.errors }}
-                            {% if tipo == "publicacion" %}
-                                <p class="reporte-nota">Desestimar: no registrar una infracción. Confirmar sin retirar: mantener el estado de la publicación. Solicitar corrección: ocultar un anuncio editable hasta que el autor lo corrija y se apruebe. Retirar: ocultarlo de forma definitiva. Al ocultar o retirar se cancelan las solicitudes pendientes; al retirar, también la adopción en proceso. Toda infracción nueva aplica las sanciones vigentes.</p>
-                            {% endif %}
                             {% if not infraccion %}
-                                <div class="mt-2">{{ form.anterior.label_tag }}{{ form.anterior }}{{ form.anterior.errors }}<small class="reporte-secundario">Selecciona una infracción anterior solo si el reporte describe exactamente el mismo hecho, aunque sea otro tipo de contenido. Si es una conducta distinta, evalúala como hecho nuevo.</small></div>
+                                <div class="mt-2">{{ form.anterior.label_tag }}{{ form.anterior }}{{ form.anterior.errors }}<small class="reporte-secundario">Vincula una infracción anterior solo si corresponde al mismo hecho.</small></div>
                             {% endif %}
                         </div>
                         <div>
                             {{ form.motivo.label_tag }}
                             {{ form.motivo }}
                             {{ form.motivo.errors }}
-                            <p class="reporte-nota">El motivo quedará registrado en el historial administrativo. Si se confirma una infracción nueva, se comunicará al usuario sancionado. Explica la conducta y la norma incumplida. No incluyas la identidad de quien reportó.</p>
                         </div>
                         <button class="boton-perfil" type="submit">Registrar decisión</button>
                     </form>
