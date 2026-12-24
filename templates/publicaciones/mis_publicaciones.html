@@ -111,11 +111,11 @@
                     Creada el {{ publicacion.fecha_creacion|date:"d/m/Y H:i" }}
                         </p>
 
-                        {% if publicacion.estado_moderacion == "rechazada" %}
+                        {% if publicacion.estado_moderacion == "rechazada" or publicacion.estado_moderacion == "retirada" %}
 
                             <div class="motivo-rechazo">
 
-                                <strong>Motivo del rechazo</strong>
+                                <strong>{% if publicacion.estado_moderacion == "retirada" %}Motivo del retiro{% else %}Motivo de la corrección{% endif %}</strong>
 
                                 <p>{{ publicacion.motivo_moderacion }}</p>
 

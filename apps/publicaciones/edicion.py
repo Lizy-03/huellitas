@@ -228,8 +228,8 @@ def editar_publicacion(request, publicacion_id):
                         Publicacion.Moderacion.PENDIENTE
                     )
 
-                    publicacion.motivo_moderacion = ""
-
+                    # Conserva el motivo de la corrección durante la nueva revisión.
+                    # La aprobación administrativa lo limpia; editar no equivale a aprobar.
                     publicacion.fecha_aprobacion = None
 
                     publicacion.save()

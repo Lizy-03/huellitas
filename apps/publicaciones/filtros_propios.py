@@ -11,7 +11,7 @@ from apps.principal.navegacion import destino_valido
 ESTADOS_FILTRO = (
     ("pendiente", "Pendientes de revisión"),
     ("aprobada", "Publicadas (en curso)"),
-    ("rechazada", "Rechazadas"),
+    ("rechazada", "Requieren corrección"),
     ("retirada", "Retiradas"),
     ("resuelta", "Resueltas"),
 )

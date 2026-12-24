@@ -37,6 +37,12 @@
             <section class="reportes-panel reporte-bloque reporte-evidencia">
                 {% if tipo == "publicacion" %}
                     <h2>Publicación reportada</h2>
+                    {% if reporte.estado == "pendiente" %}
+                        <p class="reporte-nota">Estado actual: {{ publicacion.get_estado_moderacion_display }}.</p>
+                        {% if not version_publicacion_vigente %}
+                            <p class="reporte-nota">La versión actual es diferente o no se puede comprobar. Este reporte no permite ocultar ni retirar el contenido actual.</p>
+                        {% endif %}
+                    {% endif %}
                     {% if evidencia %}
                         <p class="reporte-nota">Información registrada al enviar el reporte.</p>
                         <dl class="reporte-datos">
@@ -140,6 +146,9 @@
                             {{ form.accion.label_tag }}
                             {{ form.accion }}
                             {{ form.accion.errors }}
+                            {% if tipo == "publicacion" %}
+                                <p class="reporte-nota">Desestimar: no registrar una infracción. Confirmar sin retirar: mantener el estado de la publicación. Solicitar corrección: ocultar un anuncio editable hasta que el autor lo corrija y se apruebe. Retirar: ocultarlo de forma definitiva. Al ocultar o retirar se cancelan las solicitudes pendientes; al retirar, también la adopción en proceso. Toda infracción nueva aplica las sanciones vigentes.</p>
+                            {% endif %}
                             {% if not infraccion %}
                                 <div class="mt-2">{{ form.anterior.label_tag }}{{ form.anterior }}{{ form.anterior.errors }}<small class="reporte-secundario">Selecciona una infracción anterior solo si el reporte describe exactamente el mismo hecho, aunque sea otro tipo de contenido. Si es una conducta distinta, evalúala como hecho nuevo.</small></div>
                             {% endif %}
@@ -156,7 +165,7 @@
                     <dl class="reporte-datos">
                         <dt>Decisión</dt>
                         <dd>
-                            {% if reporte.estado == "atendido" %}Infracción confirmada{% else %}Reporte desestimado{% endif %}
+                            {% if decision_publicacion %}{{ decision_publicacion }}{% elif reporte.estado == "atendido" %}Infracción confirmada{% else %}Reporte desestimado{% endif %}
                         </dd>
                         <dt>Revisado por</dt>
                         <dd>{{ reporte.revisado_por.get_full_name }}</dd>

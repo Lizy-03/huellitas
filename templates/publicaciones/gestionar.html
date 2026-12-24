@@ -32,6 +32,11 @@
                     <strong>Motivo de la decisión:</strong>
 
                     <p>{{ publicacion.motivo_moderacion }}</p>
+                    {% if publicacion.estado_moderacion == "rechazada" %}
+                        <p>La publicación está oculta. Corrige la información y guarda los cambios para enviarla nuevamente a revisión.</p>
+                    {% elif publicacion.estado_moderacion == "retirada" %}
+                        <p>La publicación fue retirada de forma definitiva y no se puede editar ni volver a publicar desde aquí.</p>
+                    {% endif %}
 
                 </div>
 

@@ -84,6 +84,13 @@ class ReportePerfilForm(ReporteElementoForm):
         super().__init__(*args, motivos=ReportePerfil.Motivo.choices, **kwargs)
 
 
+DECISIONES_PUBLICACION = {
+    "confirmar": "Confirmar sin retirar",
+    "confirmar_corregir": "Confirmar y solicitar corrección",
+    "confirmar_retirar": "Confirmar y retirar",
+}
+
+
 class RevisionReporteForm(forms.Form):
 
     anterior = forms.ModelChoiceField(
@@ -93,8 +100,14 @@ class RevisionReporteForm(forms.Form):
         empty_label="No vincular: evaluar como hecho nuevo"
     )
 
-    def __init__(self, *args, usuario_id=None, **kwargs):
+    def __init__(self, *args, usuario_id=None, tipo=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if tipo == "publicacion":
+            self.fields["accion"].choices = [
+                ("", "Selecciona una decisión"),
+                *DECISIONES_PUBLICACION.items(),
+                ("desestimar", "Desestimar reporte"),
+            ]
         self.fields["anterior"].queryset = Infraccion.objects.filter(usuario_id=usuario_id) if usuario_id else Infraccion.objects.none()
         self.fields["anterior"].label_from_instance = lambda i: (
             f"INF-{i.pk:04d} · Reporte de {i.get_tipo_display().lower()} #{i.reporte_origen_id} · {i.motivo[:60]}"

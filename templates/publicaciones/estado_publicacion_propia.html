@@ -1,5 +1,7 @@
 {% if publicacion.estado_moderacion == "aprobada" %}
     {% if user.correo_verificado %}Publicada{% else %}Oculta hasta verificar tu correo{% endif %}
+{% elif publicacion.estado_moderacion == "rechazada" %}
+    Requiere corrección
 {% else %}
     {{ publicacion.get_estado_moderacion_display }}
 {% endif %}

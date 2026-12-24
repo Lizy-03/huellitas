@@ -14,10 +14,12 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
-from apps.publicaciones.models import ReportePublicacion
+from apps.publicaciones.models import Publicacion, ReportePublicacion, SolicitudAdopcion
+from apps.publicaciones.gestion import puede_editar_publicacion
+from .evidencias import datos_publicacion
 
 from .consultas_reportes import evidencia_perfil, huella_perfil
-from .forms import RevisionReporteForm
+from .forms import DECISIONES_PUBLICACION, RevisionReporteForm
 from .models import HistorialAdministrativo, Infraccion, ReporteMensaje, ReportePerfil, ImagenEvidencia, VinculoInfraccion
 from .sanciones import aplicar_sancion
 from apps.cuentas.avisos import avisar
@@ -241,6 +243,79 @@ def consulta_detalle(tipo):
     return qs
 
 
+def validar_cambio_publicacion(publicacion, version, accion):
+    """No cambiar una publicación basándose en una versión antigua o desconocida."""
+    if not version or datos_publicacion(publicacion)[1] != version:
+        return (
+            "La publicación cambió desde el reporte o no tiene una versión comprobable. "
+            "Puedes confirmar sin retirar o desestimar el reporte."
+        )
+    if accion == "confirmar_corregir":
+        if (publicacion.estado_moderacion != Publicacion.Moderacion.APROBADA
+                or not puede_editar_publicacion(publicacion)):
+            return (
+                "No se puede pedir una corrección en el estado actual. "
+                "Elige otra decisión según la evidencia."
+            )
+    elif publicacion.estado_moderacion not in (
+        Publicacion.Moderacion.APROBADA, Publicacion.Moderacion.RECHAZADA
+    ):
+        return "La publicación ya no está disponible para esta decisión."
+    return ""
+
+
+def aplicar_cambio_publicacion(publicacion, accion, motivo):
+    """Se ejecuta dentro de la transacción, con la publicación bloqueada."""
+    corregir = accion == "confirmar_corregir"
+    publicacion.estado_moderacion = (
+        Publicacion.Moderacion.RECHAZADA if corregir else Publicacion.Moderacion.RETIRADA
+    )
+    publicacion.motivo_moderacion = motivo
+    publicacion.fecha_aprobacion = None
+    campos = ["estado_moderacion", "motivo_moderacion", "fecha_aprobacion", "fecha_actualizacion"]
+
+    # Una publicación oculta no puede continuar recibiendo ni tramitando
+    # solicitudes activas. No se eliminan solicitudes ni conversaciones.
+    estados = [SolicitudAdopcion.Estado.PENDIENTE]
+    if not corregir:
+        estados.append(SolicitudAdopcion.Estado.APROBADA)
+        if publicacion.estado_caso == Publicacion.EstadoCaso.EN_PROCESO:
+            publicacion.estado_caso = Publicacion.EstadoCaso.DISPONIBLE
+            campos.append("estado_caso")
+    publicacion.save(update_fields=campos)
+
+    solicitudes = publicacion.solicitudes_adopcion.filter(estado__in=estados)
+    afectadas = list(solicitudes.values_list("pk", "solicitante_id"))
+    razon = (
+        "La publicación requiere corrección y volverá a revisión."
+        if corregir else "La publicación fue retirada por moderación."
+    )
+    ahora = timezone.now()
+    solicitudes.update(
+        estado=SolicitudAdopcion.Estado.CANCELADA,
+        motivo_respuesta=razon,
+        fecha_respuesta=ahora,
+        fecha_actualizacion=ahora,
+    )
+    for solicitud_id, solicitante_id in afectadas:
+        avisar(solicitante_id, "solicitud", solicitud_id, "Solicitud cancelada", razon)
+
+    titulo = "Corrección requerida" if corregir else "Publicación retirada"
+    texto = (
+        "Tu publicación está oculta. Revisa el motivo en Mis publicaciones, "
+        "corrige la información y envíala nuevamente a revisión."
+        if corregir else
+        "Tu publicación ya no es visible para los demás usuarios y no puede volver a publicarse. "
+        "Consulta el motivo en Mis publicaciones."
+    )
+    avisar(publicacion.autor_id, "publicacion", publicacion.pk, titulo, texto)
+
+
+def accion_historial_publicacion(accion, reporte_id):
+    # Identifica la decisión exacta del reporte sin cambiar la estructura de la BD.
+    return f"reporte_{accion}:{reporte_id}"
+
+
 @never_cache
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -268,7 +343,10 @@ def revisar_reporte(request, tipo, reporte_id):
     usuario_id, objeto_id, version = datos_hecho(tipo, reporte)
     clave = {"tipo": tipo, "objeto_id": objeto_id, "version": version}
 
-    form = RevisionReporteForm(request.POST if request.method == "POST" else None, usuario_id=usuario_id)
+    form = RevisionReporteForm(
+        request.POST if request.method == "POST" else None,
+        usuario_id=usuario_id, tipo=tipo,
+    )
 
     if request.method == "POST":
         if reporte.estado != "pendiente":
@@ -287,7 +365,19 @@ def revisar_reporte(request, tipo, reporte_id):
                     return volver_revision()
 
                 motivo = form.cleaned_data["motivo"]
-                confirmar = form.cleaned_data["accion"] == "confirmar"
+                accion = form.cleaned_data["accion"]
+                confirmar = accion != "desestimar"
+                cambiar_publicacion = tipo == "publicacion" and accion in (
+                    "confirmar_corregir", "confirmar_retirar"
+                )
+                if cambiar_publicacion:
+                    publicacion = get_object_or_404(
+                        Publicacion.objects.select_for_update(), pk=objeto_id
+                    )
+                    error = validar_cambio_publicacion(publicacion, reporte.version, accion)
+                    if error:
+                        messages.error(request, error)
+                        return volver_revision()
                 creada = False
                 if confirmar:
                     vinculada = VinculoInfraccion.objects.filter(**clave).select_related("infraccion").first()
@@ -307,6 +397,8 @@ def revisar_reporte(request, tipo, reporte_id):
                     )
                     if creada:
                         aplicar_sancion(infraccion)
+                    if cambiar_publicacion:
+                        aplicar_cambio_publicacion(publicacion, accion, motivo)
 
                 reporte.estado = "atendido" if confirmar else "desestimado"
                 reporte.revisado_por = request.user
@@ -323,7 +415,11 @@ def revisar_reporte(request, tipo, reporte_id):
                 HistorialAdministrativo.objects.create(
                     administrador=request.user,
                     publicacion_id=objeto_id if tipo == "publicacion" else None,
-                    accion="reporte_atendido" if confirmar else "reporte_desestimado",
+                    accion=(
+                        accion_historial_publicacion(accion, reporte.pk)
+                        if tipo == "publicacion" and confirmar
+                        else "reporte_atendido" if confirmar else "reporte_desestimado"
+                    ),
                     motivo=motivo,
                 )
 
@@ -336,6 +432,12 @@ def revisar_reporte(request, tipo, reporte_id):
                 messages.success(request, "Reporte atendido. El mismo hecho ya estaba registrado.")
             else:
                 messages.success(request, "Reporte desestimado.")
+            if cambiar_publicacion:
+                messages.success(
+                    request,
+                    "Publicación oculta hasta que se corrija y se apruebe nuevamente."
+                    if accion == "confirmar_corregir" else "Publicación retirada."
+                )
             return volver_revision()
 
     vinculo = VinculoInfraccion.objects.filter(tipo=tipo, reporte_id=reporte.pk).select_related("infraccion").first()
@@ -356,6 +458,19 @@ def revisar_reporte(request, tipo, reporte_id):
     }
     if tipo == "publicacion":
         contexto["publicacion"] = reporte.publicacion
+        contexto["version_publicacion_vigente"] = bool(
+            reporte.version and datos_publicacion(reporte.publicacion)[1] == reporte.version
+        )
+        if reporte.estado == "atendido":
+            acciones = {
+                accion_historial_publicacion(accion, reporte.pk): etiqueta
+                for accion, etiqueta in DECISIONES_PUBLICACION.items()
+            }
+            registro = HistorialAdministrativo.objects.filter(
+                publicacion_id=objeto_id, accion__in=acciones
+            ).first()
+            if registro:
+                contexto["decision_publicacion"] = acciones[registro.accion]
         contexto["evidencia"] = reporte.evidencia
         contexto["faltan_originales"] = bool(reporte.evidencia and reporte.evidencia.get("cantidad_fotos", 0) > len(contexto["originales"]))
     elif tipo == "perfil":

@@ -28,6 +28,13 @@
             <section class="panel-publicacion mt-4">
 
                 <h2>Decisión administrativa</h2>
+                {% if publicacion.motivo_moderacion %}
+                    <div class="motivo-gestion">
+                        <strong>Corrección solicitada anteriormente</strong>
+                        <p>{{ publicacion.motivo_moderacion }}</p>
+                        <p class="ayuda-campo">Comprueba que se haya corregido el motivo antes de aprobar.</p>
+                    </div>
+                {% endif %}
 
                 <form method="post"
                     class="formulario-cuenta">
