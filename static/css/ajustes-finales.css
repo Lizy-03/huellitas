@@ -136,3 +136,30 @@
         min-width: 40px;
     }
 }
+
+/* Ajuste del encabezado en celulares */
+@media (max-width: 640px) {
+    .encabezado-final .encabezado-contenido {
+        gap: 4px;
+    }
+
+    .encabezado-final .navegacion:has(.acceso-cuenta) {
+        flex: 0 0 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+
+    .encabezado-final .navegacion .nav-icono {
+        min-width: 40px;
+        justify-content: center;
+    }
+
+    .nav-icono > .contador-menu-solicitudes,
+    .nav-icono > .contador-menu-mensajes,
+    .nav-icono > .contador-general {
+        position: absolute;
+        top: 0;
+        right: -1px;
+    }
+}
